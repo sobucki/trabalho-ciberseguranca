@@ -17,6 +17,10 @@ services:
       context: .
       dockerfile: docker/Dockerfile.api
     env_file: .env
+    environment:
+      DATABASE_PATH: /app/data/gym.sqlite
+    volumes:
+      - dados-api:/app/data
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -40,3 +44,6 @@ services:
 networks:
   interna:
     driver: bridge
+
+volumes:
+  dados-api:

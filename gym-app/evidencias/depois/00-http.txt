@@ -1,0 +1,126 @@
+Evidência coletada em 2026-11-19T22:15:40.259764+00:00
+Tokens, senhas e hashes omitidos deliberadamente.
+
+GET /api/students sem credencial
+HTTP 401
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"error": "Autenticação necessária."}
+
+POST /api/auth/login professor
+HTTP 200
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+Set-Cookie: gym_session=[REMOVIDO]; Max-Age=900; Path=/api; Expires=Thu, 19 Nov 2026 22:30:40 GMT; HttpOnly; SameSite=Strict
+{"email": "professor@example.test", "name": "Professor Demonstração (fictício)", "role": "professor", "id": "87d0fbd2-24e8-40a8-adc9-d600c5329dec", "created_at": "2026-11-19T22:13:43.619Z"}
+
+GET /api/students professor
+HTTP 200
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"quantidade": 4, "nomes": ["Ana Exemplo (fictício)", "Bruno Exemplo (fictício)", "Clara Exemplo (fictício)", "Atleta Interface Editado (fictício)"]}
+
+POST /api/students corpo inválido
+HTTP 400
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"error": "Dados inválidos.", "fields": [{"field": "name", "message": "Valor inválido."}]}
+
+GET /api/students/id-inexistente
+HTTP 404
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"error": "Registro não encontrado."}
+
+POST /api/auth/login student
+HTTP 200
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+Set-Cookie: gym_session=[REMOVIDO]; Max-Age=900; Path=/api; Expires=Thu, 19 Nov 2026 22:30:40 GMT; HttpOnly; SameSite=Strict
+{"email": "aluno1@example.test", "name": "Ana Exemplo (fictício)", "role": "student", "id": "bd41bddc-522f-4de6-a73f-88674266bedb", "created_at": "2026-11-19T22:13:43.677Z"}
+
+GET /api/students student
+HTTP 200
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"quantidade": 1, "nomes": ["Ana Exemplo (fictício)"]}
+
+POST /api/students student
+HTTP 403
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"error": "Acesso não permitido."}
+
+Varredura de 8 respostas autenticadas
+HTTP 200
+{"password_hash": "ausente em todas as respostas"}
+
+6 tentativas de login incorretas
+HTTP 429
+Retry-After: 900
+{"sequencia": [401, 401, 401, 401, 401, 429]}
+
+Após docker compose restart: GET aluno criado e editado PELA INTERFACE
+HTTP 200
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"id": "9b74331d-a8bb-4c07-a8aa-71553ad47295", "name": "Atleta Interface Editado (fictício)", "weight": 71, "persistiu": true, "sessao_persistiu": true}
+
+POST /api/auth/logout student
+HTTP 204
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+Set-Cookie: gym_session=[REMOVIDO]; Path=/api; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Strict
+""
+
+Reutilização do cookie após logout
+HTTP 401
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"error": "Sessão inválida ou expirada."}
+
+Cookie de aluno revogado continua recusado após recriação do container API
+HTTP 401
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"error": "Sessão inválida ou expirada."}
+
+Estado final: fichas de teste excluídas pela interface
+HTTP 200
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"quantidade": 3, "nomes": ["Ana Exemplo (fictício)", "Bruno Exemplo (fictício)", "Clara Exemplo (fictício)"]}
+
+GET da ficha de teste excluída
+HTTP 404
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Cache-Control: no-store
+{"error": "Registro não encontrado."}

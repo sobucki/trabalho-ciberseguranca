@@ -29,3 +29,8 @@ lerna-debug.log*
 
 # Test reports
 coverage/
+
+# Banco local contém dados pessoais e sessões.
+data/
+*.sqlite
+*.sqlite-*

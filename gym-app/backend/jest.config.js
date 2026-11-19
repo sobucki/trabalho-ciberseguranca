@@ -4,10 +4,11 @@ module.exports = {
   testMatch: ["**/__tests__/**/*.ts?(x)", "**/?(*.)+(spec|test).ts?(x)"],
   setupFiles: ["<rootDir>/tests/setupEnv.ts"],
   collectCoverageFrom: [
+    "src/**/*.ts",
     "!src/services/supabase.ts",
     "!src/index.ts",
     "!coverage/**",
-    "!src/shared/**",
+    "!src/shared/container/**",
     "!jest.config.js",
   ],
   coverageThreshold: {

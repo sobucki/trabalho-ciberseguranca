@@ -1,12 +1,13 @@
-import { Request, Response } from 'express';
-import { container } from 'tsyringe';
-import { createUserSchema } from '../dtos/createUserDTO';
-import { updateUserSchema } from '../dtos/updateUserDTO';
-import { CreateUserUseCase } from '../useCases/createUser/CreateUserUseCase';
-import { ListUsersUseCase } from '../useCases/listUsers/ListUsersUseCase';
-import { GetUserUseCase } from '../useCases/getUser/GetUserUseCase';
-import { UpdateUserUseCase } from '../useCases/updateUser/UpdateUserUseCase';
-import { DeleteUserUseCase } from '../useCases/deleteUser/DeleteUserUseCase';
+import { visible } from "../../../shared/http/security";
+import { Request, Response } from "express";
+import { container } from "tsyringe";
+import { createUserSchema } from "../dtos/createUserDTO";
+import { updateUserSchema } from "../dtos/updateUserDTO";
+import { CreateUserUseCase } from "../useCases/createUser/CreateUserUseCase";
+import { ListUsersUseCase } from "../useCases/listUsers/ListUsersUseCase";
+import { GetUserUseCase } from "../useCases/getUser/GetUserUseCase";
+import { UpdateUserUseCase } from "../useCases/updateUser/UpdateUserUseCase";
+import { DeleteUserUseCase } from "../useCases/deleteUser/DeleteUserUseCase";
 
 export class UserController {
   async create(req: Request, res: Response): Promise<Response> {
@@ -19,14 +20,14 @@ export class UserController {
   async list(_: Request, res: Response): Promise<Response> {
     const useCase = container.resolve(ListUsersUseCase);
     const result = await useCase.execute();
-    return res.json(result);
+    return res.json(visible(res, result));
   }
 
   async show(req: Request, res: Response): Promise<Response> {
     const useCase = container.resolve(GetUserUseCase);
     const user = await useCase.execute(req.params.id);
     if (!user) {
-      return res.status(404).send('User not found');
+      return res.status(404).send("User not found");
     }
     return res.json(user);
   }

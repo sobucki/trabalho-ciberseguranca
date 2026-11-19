@@ -1,268 +1,174 @@
 import {
+  Avatar,
   Box,
-  Flex,
-  Grid,
-  Heading,
-  Text,
-  VStack,
-  Icon,
-  Stack,
   Button,
+  Flex,
+  Heading,
+  SimpleGrid,
+  Stack,
+  Text,
 } from "@chakra-ui/react";
-import { useColorModeValue } from "../ui/color-mode";
-import { MdEmojiEvents, MdFitnessCenter } from "react-icons/md";
-import { FiCalendar, FiClipboard, FiUsers } from "react-icons/fi";
-
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useAuth } from "../../auth";
+import { api } from "../../services/api";
+import type { Assessment, Student, Training } from "../../services/api";
 const MainContent = () => {
-  const cardBg = useColorModeValue("white", "gray.50");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [data, setData] = useState<{
+    students: Student[];
+    trainings: Training[];
+    assessments: Assessment[];
+  } | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setError("");
+    Promise.all([
+      api<Student[]>("/students"),
+      api<Training[]>("/trainings"),
+      api<Assessment[]>("/physical-assessments"),
+    ])
+      .then(([students, trainings, assessments]) => {
+        if (active) setData({ students, trainings, assessments });
+      })
+      .catch(() => {
+        if (active) setError("Não foi possível carregar o resumo.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
   return (
-    <VStack align="start">
-      {/* Header */}
+    <Stack gap="6">
       <Box>
-        <Heading size="lg">Bom dia, Carlos!</Heading>
-        <Text fontSize="md" color="gray.600">
-          Aqui está o resumo do seu dia
+        <Heading size="2xl">Olá, {user?.name}!</Heading>
+        <Text color="gray.600" mt="2">
+          Seu acompanhamento de corrida · Ambiente acadêmico com dados fictícios
         </Text>
       </Box>
-
-      {/* Quick Summary */}
-      <Grid
-        templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }}
-        gap={4}
-        w="full"
-      >
-        <Flex
-          p={5}
-          bg={cardBg}
-          borderRadius="lg"
-          border="1px"
-          borderColor={borderColor}
-          align="center"
-          justify="space-between"
-        >
-          <Box>
-            <Text fontSize="sm" color="gray.500">
-              Alunos Ativos
-            </Text>
-            <Heading size="md">24</Heading>
-          </Box>
-          <Icon as={FiUsers} boxSize={6} color="blue.500" />
-        </Flex>
-        <Flex
-          p={5}
-          bg={cardBg}
-          borderRadius="lg"
-          border="1px"
-          borderColor={borderColor}
-          align="center"
-          justify="space-between"
-        >
-          <Box>
-            <Text fontSize="sm" color="gray.500">
-              Treinos Hoje
-            </Text>
-            <Heading size="md">8</Heading>
-          </Box>
-          <Icon as={MdFitnessCenter} boxSize={6} color="green.500" />
-        </Flex>
-        <Flex
-          p={5}
-          bg={cardBg}
-          borderRadius="lg"
-          border="1px"
-          borderColor={borderColor}
-          align="center"
-          justify="space-between"
-        >
-          <Box>
-            <Text fontSize="sm" color="gray.500">
-              Próximo Evento
-            </Text>
-            <Heading size="md">Em 5 dias</Heading>
-          </Box>
-          <Icon as={MdEmojiEvents} boxSize={6} color="orange.400" />
-        </Flex>
-      </Grid>
-
-      <Flex direction={{ base: "column", md: "row" }} gap={6} w="full">
-        <Box flex="2">
-          {/* Treinos do Dia */}
-          <Box mb={6}>
-            <Heading size="md" mb={3}>
-              Treinos de Hoje
-            </Heading>
-            <Stack>
-              {[
-                {
-                  name: "Ana Silva",
-                  type: "Treino de Pista",
-                  time: "08:00",
-                  avatar: "https://i.pravatar.cc/50?img=1",
-                },
-                {
-                  name: "João Santos",
-                  type: "Treino de Academia",
-                  time: "10:30",
-                  avatar: "https://i.pravatar.cc/50?img=2",
-                },
-                {
-                  name: "Maria Costa",
-                  type: "Treino Intervalado",
-                  time: "16:00",
-                  avatar: "https://i.pravatar.cc/50?img=3",
-                },
-              // `_aluno` em vez de `aluno`: o bloco que consumia este item esta
-              // comentado logo abaixo (HStack com Avatar, nome, tipo e horario),
-              // o que deixava a variavel sem uso e fazia o `tsc -b` falhar com
-              // TS6133 por causa de noUnusedParameters. O prefixo `_` destrava
-              // o build sem mudar o que a tela mostra. PENDENTE: restaurar
-              // aquele bloco com a API de Avatar do Chakra v3 - hoje a lista
-              // renderiza tres cartoes vazios.
-              ].map((_aluno, idx) => (
+      {error && (
+        <Box role="alert">
+          <Text color="red.700">{error}</Text>
+          <Button onClick={() => setAttempt((value) => value + 1)}>
+            Tentar novamente
+          </Button>
+        </Box>
+      )}
+      {!data && !error && <Text role="status">Carregando resumo…</Text>}
+      {data && (
+        <>
+          <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
+            {[
+              [
+                user?.role === "professor"
+                  ? "Alunos sob sua orientação"
+                  : "Sua ficha",
+                data.students.length,
+              ],
+              ["Treinos registrados", data.trainings.length],
+              ["Avaliações físicas", data.assessments.length],
+            ].map(([label, count]) => (
+              <Box
+                key={label}
+                p="6"
+                bg="white"
+                borderRadius="lg"
+                borderWidth="1px"
+              >
+                <Text color="gray.600">{label}</Text>
+                <Heading size="3xl" mt="2" color="blue.700">
+                  {count}
+                </Heading>
+              </Box>
+            ))}
+          </SimpleGrid>
+          <Flex justify="space-between" align="center">
+            <Heading size="xl">Treinos</Heading>
+            <Button
+              variant="outline"
+              onClick={() => void navigate({ to: "/alunos" })}
+            >
+              {user?.role === "professor"
+                ? "Gerenciar alunos"
+                : "Ver meus dados"}
+            </Button>
+          </Flex>
+          <Stack gap="3">
+            {data.trainings.length === 0 && (
+              <Box bg="white" p="6" borderRadius="lg">
+                Nenhum treino registrado.
+              </Box>
+            )}
+            {data.trainings.map((training) => {
+              const name =
+                data.students.find(
+                  (student) => student.id === training.student_id,
+                )?.name || "Aluno";
+              return (
                 <Flex
-                  key={idx}
-                  bg={cardBg}
-                  p={4}
+                  key={training.id}
+                  bg="white"
+                  p="5"
                   borderRadius="lg"
-                  border="1px"
-                  borderColor={borderColor}
+                  borderWidth="1px"
+                  gap="4"
                   align="center"
-                  justify="space-between"
                 >
-                  {/* <HStack>
-                    <Avatar
-                      size="sm"
-                      src={aluno.avatar}
-                      name={aluno.name}
+                  <Avatar.Root colorPalette="blue">
+                    <Avatar.Fallback
+                      name={name.replace(/\s*\(fictício\)/, "")}
                     />
-                    <Box>
-                      <Text fontWeight="bold">{aluno.name}</Text>
-                      <Text fontSize="sm" color="gray.500">
-                        {aluno.type} • {aluno.time}
-                      </Text>
-                    </Box>
-                  </HStack> */}
-                  <Button size="sm" colorScheme="blue">
-                    Visualizar
-                  </Button>
+                  </Avatar.Root>
+                  <Box>
+                    <Text fontWeight="bold">{name}</Text>
+                    <Text color="gray.600">
+                      {training.type || "Treino"} ·{" "}
+                      {training.date
+                        .slice(0, 10)
+                        .split("-")
+                        .reverse()
+                        .join("/")}
+                    </Text>
+                    <Text fontSize="sm">{training.details}</Text>
+                  </Box>
                 </Flex>
-              ))}
-            </Stack>
-          </Box>
-
-          {/* Feedbacks */}
-          <Box>
-            <Heading size="md" mb={3}>
-              Feedbacks Recentes
-            </Heading>
-            <Stack>
+              );
+            })}
+          </Stack>
+          <Heading size="xl">Avaliações físicas</Heading>
+          <SimpleGrid columns={{ base: 1, lg: 2 }} gap="4">
+            {data.assessments.length === 0 && (
+              <Text>Nenhuma avaliação registrada.</Text>
+            )}
+            {data.assessments.map((item) => (
               <Box
-                p={4}
+                key={item.id}
+                bg="white"
+                p="5"
                 borderRadius="lg"
-                bg="blue.50"
-                border="1px"
-                borderColor={borderColor}
-              >
-                <Text fontWeight="bold">Paula Oliveira</Text>
-                <Text fontSize="sm" mt={1}>
-                  "Treino muito bom! Me senti mais forte hoje."
-                </Text>
-                <Text fontSize="xs" color="gray.500" mt={1}>
-                  Há 2 horas
-                </Text>
-              </Box>
-              <Box
-                p={4}
-                borderRadius="lg"
-                bg="green.50"
-                border="1px"
-                borderColor={borderColor}
-              >
-                <Text fontWeight="bold">Ricardo Lima</Text>
-                <Text fontSize="sm" mt={1}>
-                  "Consegui bater meu recorde pessoal!!"
-                </Text>
-                <Text fontSize="xs" color="gray.500" mt={1}>
-                  Há 5 horas
-                </Text>
-              </Box>
-            </Stack>
-          </Box>
-        </Box>
-
-        {/* Side Right */}
-        <Box flex="1">
-          {/* Ações Rápidas */}
-          <Box mb={6}>
-            <Heading size="md" mb={3}>
-              Ações Rápidas
-            </Heading>
-            <Stack>
-              <Button colorScheme="blue">
-                <FiUsers /> Cadastrar Novo Aluno
-              </Button>
-              <Button variant="outline">
-                <FiClipboard /> Criar Treino
-              </Button>
-              <Button variant="outline">
-                <FiCalendar /> Criar Evento
-              </Button>
-            </Stack>
-          </Box>
-
-          {/* Próximos Eventos */}
-          <Box>
-            <Heading size="md" mb={3}>
-              Próximos Eventos
-            </Heading>
-            <Stack>
-              <Box
-                p={4}
-                borderRadius="lg"
-                bg={cardBg}
-                border="1px"
-                borderColor={borderColor}
+                borderWidth="1px"
               >
                 <Text fontWeight="bold">
-                  Corrida de São Paulo{" "}
-                  <Text as="span" color="red.500">
-                    • 5 dias
-                  </Text>
+                  {
+                    data.students.find(
+                      (student) => student.id === item.student_id,
+                    )?.name
+                  }
                 </Text>
-                <Text fontSize="sm" color="gray.500">
-                  15 de Dezembro • 10km
+                <Text color="gray.600">
+                  {item.date.slice(0, 10).split("-").reverse().join("/")} · VO₂
+                  máx.: {item.vo2max ?? "—"}
                 </Text>
-                <Button mt={2} size="sm" colorScheme="blue">
-                  Ver detalhes
-                </Button>
+                <Text fontSize="sm">{item.notes}</Text>
               </Box>
-              <Box
-                p={4}
-                borderRadius="lg"
-                bg={cardBg}
-                border="1px"
-                borderColor={borderColor}
-              >
-                <Text fontWeight="bold">
-                  Maratona do Rio{" "}
-                  <Text as="span" color="orange.400">
-                    • 15 dias
-                  </Text>
-                </Text>
-                <Text fontSize="sm" color="gray.500">
-                  25 de Dezembro • 42km
-                </Text>
-                <Button mt={2} size="sm" colorScheme="blue">
-                  Ver detalhes
-                </Button>
-              </Box>
-            </Stack>
-          </Box>
-        </Box>
-      </Flex>
-    </VStack>
+            ))}
+          </SimpleGrid>
+        </>
+      )}
+    </Stack>
   );
 };
-
 export default MainContent;
