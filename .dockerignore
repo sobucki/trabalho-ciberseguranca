@@ -1,0 +1,11 @@
+# O backend/node_modules do repositorio de origem tem 35 MB e 1588 arquivos.
+# Sem esta exclusao ele iria inteiro para o contexto de build a cada `docker build`.
+**/node_modules
+**/dist
+**/coverage
+.git
+*.log
+.DS_Store
+evidencias/
+capturas/
+relatorio/

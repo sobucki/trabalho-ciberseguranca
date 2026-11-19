@@ -1,0 +1,42 @@
+# Ambiente do ativo critico.
+#
+# DECISAO DE PROJETO que vale registrar no relatorio: o `docker run -p 8443:80`
+# padrao publica em 0.0.0.0, isto e, em TODAS as interfaces do host - o oposto
+# do que este trabalho precisa provar. Aqui o endereco de publicacao e explicito
+# e o padrao e o loopback, nunca 0.0.0.0. Mais adiante PUBLISH_IP passa a ser o
+# IP do tunel VPN, e nenhum esquecimento consegue expor o servico na LAN.
+#
+# Observe tambem que `api` NAO tem `ports`: ela nao e alcancavel do host, apenas
+# pelo nginx, pela rede interna do compose. Uma superficie publicada, nao duas.
+
+name: gymapp-vpn
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    env_file: .env
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks: [interna]
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    depends_on:
+      api:
+        condition: service_healthy
+    # host:porta:container - o host sempre explicito
+    ports:
+      - "${PUBLISH_IP:-127.0.0.1}:${PUBLISH_PORT:-8443}:80"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks: [interna]
+
+networks:
+  interna:
+    driver: bridge

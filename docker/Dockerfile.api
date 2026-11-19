@@ -1,0 +1,46 @@
+# API do gym-app - o "ativo critico" do trabalho.
+#
+# Compila em TypeScript e roda o JavaScript emitido. O projeto nao tem script de
+# build nem de start (so `dev` com ts-node-dev), entao os dois passos estao aqui
+# em vez de no package.json: a copia da aplicacao fica intocada.
+#
+# Note o que NAO e copiado: `tests/`. O tsconfig.json do projeto nao declara
+# `include` nem `exclude`, entao o padrao `**/*` arrastaria os testes para a
+# compilacao e o tsc falharia com TS6059 (arquivo fora do rootDir `./src`).
+# Copiando apenas `src/`, o problema deixa de existir sem editar o tsconfig.
+
+# ---------- build ----------
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY gym-app/backend/package.json gym-app/backend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY gym-app/backend/tsconfig.json ./
+COPY gym-app/backend/src ./src
+RUN npx tsc
+
+# ---------- runtime ----------
+FROM node:24-alpine AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+
+# Somente dependencias de producao.
+COPY gym-app/backend/package.json gym-app/backend/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+
+COPY --from=build /app/dist ./dist
+
+# Processo sem privilegio: a imagem node ja traz o usuario `node`.
+USER node
+
+# A porta interna do container. Nao e publicada aqui - quem publica e o compose,
+# e somente para o container do front.
+ENV PORT=3000
+EXPOSE 3000
+
+# O projeto nao tem rota de health, e qualquer rota de dados depende do Supabase.
+# Entao a checagem e de soquete: prova que a aplicacao esta escutando, sem
+# depender da camada de dados.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "require('net').connect(process.env.PORT,'127.0.0.1').on('connect',function(){process.exit(0)}).on('error',function(){process.exit(1)})"
+
+CMD ["node", "dist/index.js"]

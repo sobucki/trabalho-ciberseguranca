@@ -1,0 +1,33 @@
+===============================================================
+ EVIDENCIA : estado da aplicacao ANTES do endurecimento
+ UTC       : 2026-11-19T21:57:10Z
+ HOST      : MacBook-Pro-de-Rafael.local
+===============================================================
+
+$ curl -i http://127.0.0.1:8443/api/students    # sem credencial alguma
+HTTP/1.1 500 Internal Server Error
+Server: nginx
+Date: Thu, 19 Nov 2026 21:57:10 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 35
+Connection: keep-alive
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+ETag: W/"23-VgHd9GlO4NxKd8KyDendEIj0Lgo"
+
+{"error":"TypeError: fetch failed"}
+# Nenhum 401. Nenhum WWW-Authenticate. A rota nao pede nada.
+
+$ grep -rniE 'auth|token|jwt|password|session' gym-app/backend/src/
+(nenhuma ocorrencia)
+
+$ grep -n 'cors' gym-app/backend/src/index.ts
+3:import cors from 'cors';
+19:app.use(cors());
+
+# handlers que devolvem a mensagem interna da excecao ao cliente:
+30
+
+# arquivos de rota que validam entrada:
+0
+# de 7

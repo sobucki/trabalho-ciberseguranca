@@ -70,6 +70,39 @@ Levantado nesta máquina e na documentação oficial. Não precisamos refazer:
 
 ## As etapas
 
+### Etapa 0 — Empacotar a aplicação em Docker ✅
+**Pergunta:** a aplicação sobe de forma reproduzível, e onde passa a morar o controle de "só pelo túnel"?
+
+**Resultado:** sobe. `docker compose up -d` levanta dois containers:
+
+- `api` — build multi-estágio, TypeScript compilado, `node:24-alpine`, usuário sem privilégio, **sem porta publicada**: só é alcançável pelo nginx, pela rede interna do compose.
+- `web` — interface compilada servida por nginx, que também encaminha `/api` para a API. Isso dá **origem única** (front e API no mesmo endereço e porta), o que dispensa CORS e deixa **uma** superfície para bindar e provar.
+
+**O achado que muda o projeto.** No macOS o Docker roda num VM, e o container **não enxerga as interfaces `utun` do host**. O bind exclusivo deixa de ser responsabilidade do `listen()` da aplicação e passa a ser da publicação de porta do Docker. O padrão do Docker (`-p 8443:80`) publica em `0.0.0.0` — exatamente o oposto do que este trabalho precisa. Por isso o `compose.yaml` torna o endereço explícito e o padrão é o loopback:
+
+```
+ports:
+  - "${PUBLISH_IP:-127.0.0.1}:${PUBLISH_PORT:-8443}:80"
+```
+
+Na etapa da VPN, `PUBLISH_IP` passa a ser o IP do túnel. Nenhum esquecimento consegue expor o serviço na LAN.
+
+**A prova, já feita, sem VPN.** Mesma pilha, mesma rede, mesmo instante; só o endereço de publicação mudou:
+
+| `PUBLISH_IP` | loopback | pela LAN (`192.168.18.191`) | `lsof` no host |
+| --- | --- | --- | --- |
+| `127.0.0.1` | 200 | **recusado** | `127.0.0.1:8443 (LISTEN)` |
+| `0.0.0.0` | 200 | **200** | `*:8443 (LISTEN)` |
+
+Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes do Wi-Fi ou à permissão de Rede Local do macOS. É o experimento A/B que a Etapa 6 exigiria, antecipado e já respondido.
+
+**Pendências que isto revelou:**
+
+1. **A camada de dados.** Com Supabase de placeholder a API sobe, mas `GET /api/students` devolve `{"error":"TypeError: fetch failed"}`. Nenhuma rota de dados funciona até a Etapa 5.
+2. **Três cartões vazios.** O `web` não compilava: `TS6133` em `main-content.tsx:115`, porque o bloco que usava a variável `aluno` está **comentado** (um `HStack` com `Avatar`, nome, tipo e horário — provavelmente comentado quando o Chakra v3 mudou a API do `Avatar`). Apliquei a correção mínima (`_aluno`) com a causa anotada no código, para destravar o build. A tela "Treinos de Hoje" hoje mostra três cartões em branco. Restaurar aquele bloco é trabalho de UI e fica para decisão sua.
+
+---
+
 ### Etapa 1 — Reconhecimento do console, sem configurar nada
 **Pergunta:** quais são os números e nomes **reais** do seu CloudConnexa? Hoje estou trabalhando com valores da documentação pública, que podem não ser os do seu plano.
 
@@ -118,7 +151,7 @@ Levantado nesta máquina e na documentação oficial. Não precisamos refazer:
 
 **Quem faz:** eu escrevo; você confere o resultado.
 
-**O que é:** o menor servidor possível, que só responde "estou vivo, você veio do IP X". Sem banco, sem framework, sem interface. O objetivo é isolar a variável: se a invisibilidade funciona com 30 linhas, funciona com qualquer aplicação depois.
+**O que é:** com a Etapa 0 feita, isto encolheu bastante. O mecanismo já está provado em bancada; falta provar **através do túnel**, com `PUBLISH_IP` igual ao IP do túnel e um segundo dispositivo do outro lado. Se algo der errado, aí sim cai-se para um servidor mínimo para isolar a variável.
 
 **Como se verifica:** `lsof` mostrando o socket **só** no IP do túnel e não em `*`; `curl` do próprio Mac pelo IP de LAN sendo recusado; `curl` do Usuário1 pelo túnel respondendo 200.
 
@@ -175,6 +208,7 @@ LaTeX com abntex2 (já instalado), diagrama vetorial, os 4 capítulos na numera�
 
 | Etapa | Situação |
 | --- | --- |
+| 0. Empacotamento em Docker | **concluída** |
 | 1. Reconhecimento do console | **próxima** |
 | 2. Usuários e MFA | aguardando |
 | 3. Device-to-device | aguardando |

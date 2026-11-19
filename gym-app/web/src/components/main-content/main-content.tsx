@@ -112,7 +112,14 @@ const MainContent = () => {
                   time: "16:00",
                   avatar: "https://i.pravatar.cc/50?img=3",
                 },
-              ].map((aluno, idx) => (
+              // `_aluno` em vez de `aluno`: o bloco que consumia este item esta
+              // comentado logo abaixo (HStack com Avatar, nome, tipo e horario),
+              // o que deixava a variavel sem uso e fazia o `tsc -b` falhar com
+              // TS6133 por causa de noUnusedParameters. O prefixo `_` destrava
+              // o build sem mudar o que a tela mostra. PENDENTE: restaurar
+              // aquele bloco com a API de Avatar do Chakra v3 - hoje a lista
+              // renderiza tres cartoes vazios.
+              ].map((_aluno, idx) => (
                 <Flex
                   key={idx}
                   bg={cardBg}

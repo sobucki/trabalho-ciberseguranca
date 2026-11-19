@@ -1,0 +1,16 @@
+# Segredos - jamais versionar
+.env
+.env.local
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Dependencias e build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# macOS
+.DS_Store
