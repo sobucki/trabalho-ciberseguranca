@@ -96,7 +96,7 @@ Em outro terminal, `cd gym-app/web && npm ci && npm run dev`. O Vite encaminha `
 
 ## Verificações e capturas
 
-Foram executados instalação limpa com `npm ci`, testes do backend, compilação TypeScript e build Vite; `docker compose build` e `docker compose up -d --wait` concluíram com os dois containers saudáveis. A versão final tem **25 suítes e 159 testes aprovados**, incluindo os **112 testes originais**, sem reduzir os thresholds. A cobertura de statements é **94,10%**, com **65 statements descobertos**, abaixo do orçamento de 100. A configuração passou a medir apenas `src/**/*.ts`, evitando contar `dist/` como fonte duplicada, e agora inclui os middlewares de segurança antes excluídos pelo padrão `shared/**`.
+Foram executados instalação limpa com `npm ci`, testes do backend, compilação TypeScript e build Vite; `docker compose build` e `docker compose up -d --wait` concluíram com os dois containers saudáveis. A versão final tem **25 suítes e 159 testes aprovados**, incluindo os **112 testes originais**, sem reduzir os thresholds. A cobertura de statements é **94,11%**, com **65 statements descobertos**, abaixo do orçamento de 100. A configuração passou a medir apenas `src/**/*.ts`, evitando contar `dist/` como fonte duplicada, e agora inclui os middlewares de segurança antes excluídos pelo padrão `shared/**`.
 
 ```sh
 cd gym-app/backend && npm ci && npm test

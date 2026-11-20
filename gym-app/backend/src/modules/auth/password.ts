@@ -10,7 +10,7 @@ export const hashPassword = (password: string) =>
     outputLen: 32,
   });
 export const passwordProvider = {
-  verify: (encoded: string, password: string) => verify(encoded, password),
+  verify: async (encoded: string | undefined, password: string) => verify(encoded || await getDummyHash(), password),
 };
 // Uma conta inexistente também paga o custo do hash, reduzindo enumeração por tempo de resposta.
 let dummyHash: Promise<string> | undefined;

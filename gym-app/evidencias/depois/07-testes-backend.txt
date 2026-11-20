@@ -2,100 +2,102 @@
 > backend@1.0.0 test
 > jest --coverage
 
-PASS tests/daos/eventParticipantDAO.test.ts
-PASS tests/daos/userDAO.test.ts
-PASS tests/daos/eventDAO.test.ts
 PASS tests/localStore.test.ts
-PASS tests/daos/physicalAssessmentDAO.test.ts
-PASS tests/daos/studentDAO.test.ts
-PASS tests/daos/trainingDAO.test.ts
-PASS tests/services/physicalAssessmentService.test.ts
-PASS tests/services/userService.test.ts
-PASS tests/services/trainingService.test.ts
-PASS tests/services/studentService.test.ts
-PASS tests/services/professorService.test.ts
 PASS tests/daos/professorDAO.test.ts
-PASS tests/services/eventService.test.ts
+PASS tests/daos/eventParticipantDAO.test.ts
+PASS tests/daos/studentDAO.test.ts
+PASS tests/daos/userDAO.test.ts
+PASS tests/daos/physicalAssessmentDAO.test.ts
+PASS tests/daos/eventDAO.test.ts
+PASS tests/daos/trainingDAO.test.ts
+PASS tests/services/userService.test.ts
 PASS tests/services/eventParticipantService.test.ts
+PASS tests/services/eventService.test.ts
+PASS tests/services/studentService.test.ts
+PASS tests/services/physicalAssessmentService.test.ts
+PASS tests/services/professorService.test.ts
+PASS tests/services/trainingService.test.ts
 PASS tests/routes/userRoutes.test.ts
 PASS tests/routes/eventRoutes.test.ts
-PASS tests/routes/professorRoutes.test.ts
 PASS tests/routes/studentRoutes.test.ts
+PASS tests/routes/physicalAssessmentRoutes.test.ts
+PASS tests/routes/professorRoutes.test.ts
 PASS tests/routes/eventParticipantRoutes.test.ts
 PASS tests/routes/trainingRoutes.test.ts
-PASS tests/routes/physicalAssessmentRoutes.test.ts
 PASS tests/routeErrors.test.ts
 PASS tests/seed.test.ts
 PASS tests/security.test.ts
 ------------------------------------------------|---------|----------|---------|---------|-------------------
-File                                            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+File                                            | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
 ------------------------------------------------|---------|----------|---------|---------|-------------------
-All files                                       |   94.09 |    81.34 |   95.95 |   97.15 |                   
- src                                            |      96 |    90.47 |   85.71 |   95.89 |                   
-  app.ts                                        |     100 |      100 |     100 |     100 |                   
-  seed.ts                                       |   91.89 |    90.47 |      75 |   91.42 | 131-135           
- src/daos                                       |   85.71 |       50 |     100 |     100 |                   
-  eventDAO.ts                                   |   85.71 |       50 |     100 |     100 | 7-31              
-  eventParticipantDAO.ts                        |   85.71 |       50 |     100 |     100 | 7-31              
-  physicalAssessmentDAO.ts                      |   85.71 |       50 |     100 |     100 | 7-31              
-  professorDAO.ts                               |   85.71 |       50 |     100 |     100 | 7-31              
-  studentDAO.ts                                 |   85.71 |       50 |     100 |     100 | 7-31              
-  trainingDAO.ts                                |   85.71 |       50 |     100 |     100 | 7-31              
-  userDAO.ts                                    |   85.71 |       50 |     100 |     100 | 7-31              
- src/modules/auth                               |     100 |       98 |     100 |     100 |                   
-  auth.routes.ts                                |     100 |      100 |     100 |     100 |                   
-  password.ts                                   |     100 |      100 |     100 |     100 |                   
-  rateLimit.ts                                  |     100 |    95.23 |     100 |     100 | 12                
-  session.ts                                    |     100 |      100 |     100 |     100 |                   
- src/modules/auth/repositories                  |     100 |      100 |     100 |     100 |                   
-  LocalAuthRepository.ts                        |     100 |      100 |     100 |     100 |                   
- src/modules/auth/useCases                      |     100 |      100 |     100 |     100 |                   
-  LoginUseCase.ts                               |     100 |      100 |     100 |     100 |                   
- src/modules/students                           |   96.55 |      100 |   85.71 |   95.83 |                   
-  LocalStudentRegistrationRepository.ts         |     100 |      100 |     100 |     100 |                   
-  RegisterStudentUseCase.ts                     |     100 |      100 |     100 |     100 |                   
-  studentDTO.ts                                 |   88.88 |      100 |   66.66 |   88.88 | 6                 
- src/modules/users/controllers                  |     100 |      100 |     100 |     100 |                   
-  UserController.ts                             |     100 |      100 |     100 |     100 |                   
- src/modules/users/dtos                         |     100 |      100 |     100 |     100 |                   
-  createUserDTO.ts                              |     100 |      100 |     100 |     100 |                   
-  updateUserDTO.ts                              |     100 |      100 |     100 |     100 |                   
- src/modules/users/repositories/implementations |   45.83 |       20 |      40 |   52.94 |                   
-  SupabaseUsersRepository.ts                    |   45.83 |       20 |      40 |   52.94 | 11-17,37-49       
- src/modules/users/useCases/createUser          |   57.14 |      100 |       0 |      40 |                   
-  CreateUserUseCase.ts                          |   57.14 |      100 |       0 |      40 | 9-14              
- src/modules/users/useCases/deleteUser          |   66.66 |      100 |       0 |      50 |                   
-  DeleteUserUseCase.ts                          |   66.66 |      100 |       0 |      50 | 7-11              
- src/modules/users/useCases/getUser             |     100 |      100 |     100 |     100 |                   
-  GetUserUseCase.ts                             |     100 |      100 |     100 |     100 |                   
- src/modules/users/useCases/listUsers           |     100 |      100 |     100 |     100 |                   
-  ListUsersUseCase.ts                           |     100 |      100 |     100 |     100 |                   
- src/modules/users/useCases/updateUser          |   66.66 |      100 |       0 |      50 |                   
-  UpdateUserUseCase.ts                          |   66.66 |      100 |       0 |      50 | 10-14             
- src/routes                                     |     100 |      100 |     100 |     100 |                   
-  eventParticipantRoutes.ts                     |     100 |      100 |     100 |     100 |                   
-  eventRoutes.ts                                |     100 |      100 |     100 |     100 |                   
-  physicalAssessmentRoutes.ts                   |     100 |      100 |     100 |     100 |                   
-  professorRoutes.ts                            |     100 |      100 |     100 |     100 |                   
-  studentRoutes.ts                              |     100 |      100 |     100 |     100 |                   
-  trainingRoutes.ts                             |     100 |      100 |     100 |     100 |                   
-  userRoutes.ts                                 |     100 |      100 |     100 |     100 |                   
- src/services                                   |   98.46 |    84.37 |     100 |   98.43 |                   
-  eventParticipantService.ts                    |     100 |      100 |     100 |     100 |                   
-  eventService.ts                               |     100 |      100 |     100 |     100 |                   
-  localStore.ts                                 |   95.89 |    84.37 |     100 |   97.18 | 125-126           
-  physicalAssessmentService.ts                  |     100 |      100 |     100 |     100 |                   
-  professorService.ts                           |     100 |      100 |     100 |     100 |                   
-  studentService.ts                             |     100 |      100 |     100 |     100 |                   
-  trainingService.ts                            |     100 |      100 |     100 |     100 |                   
-  userService.ts                                |     100 |      100 |     100 |     100 |                   
- src/shared/http                                |   97.41 |    90.65 |     100 |   97.05 |                   
-  accessPolicy.ts                               |   96.05 |    91.56 |     100 |   95.52 | 108,116,123       
-  security.ts                                   |     100 |     87.5 |     100 |     100 | 57-61             
+All files                                       |   94.11 |    81.34 |   95.98 |   97.15 |
+ src                                            |      96 |    90.47 |   85.71 |   95.89 |
+  app.ts                                        |     100 |      100 |     100 |     100 |
+  seed.ts                                       |   91.89 |    90.47 |      75 |   91.42 | 131-135
+ src/daos                                       |   85.71 |       50 |     100 |     100 |
+  eventDAO.ts                                   |   85.71 |       50 |     100 |     100 | 7-31
+  eventParticipantDAO.ts                        |   85.71 |       50 |     100 |     100 | 7-31
+  physicalAssessmentDAO.ts                      |   85.71 |       50 |     100 |     100 | 7-31
+  professorDAO.ts                               |   85.71 |       50 |     100 |     100 | 7-31
+  studentDAO.ts                                 |   85.71 |       50 |     100 |     100 | 7-31
+  trainingDAO.ts                                |   85.71 |       50 |     100 |     100 | 7-31
+  userDAO.ts                                    |   85.71 |       50 |     100 |     100 | 7-31
+ src/modules/auth                               |     100 |    98.07 |     100 |     100 |
+  auth.routes.ts                                |     100 |      100 |     100 |     100 |
+  password.ts                                   |     100 |      100 |     100 |     100 |
+  rateLimit.ts                                  |     100 |    95.23 |     100 |     100 | 12
+  session.ts                                    |     100 |      100 |     100 |     100 |
+ src/modules/auth/repositories                  |     100 |      100 |     100 |     100 |
+  LocalAuthRepository.ts                        |     100 |      100 |     100 |     100 |
+ src/modules/auth/useCases                      |     100 |      100 |     100 |     100 |
+  LoginUseCase.ts                               |     100 |      100 |     100 |     100 |
+ src/modules/students                           |   96.55 |      100 |   85.71 |   95.83 |
+  LocalStudentRegistrationRepository.ts         |     100 |      100 |     100 |     100 |
+  RegisterStudentUseCase.ts                     |     100 |      100 |     100 |     100 |
+  studentDTO.ts                                 |   88.88 |      100 |   66.66 |   88.88 | 6
+ src/modules/users/controllers                  |     100 |      100 |     100 |     100 |
+  UserController.ts                             |     100 |      100 |     100 |     100 |
+ src/modules/users/dtos                         |     100 |      100 |     100 |     100 |
+  createUserDTO.ts                              |     100 |      100 |     100 |     100 |
+  updateUserDTO.ts                              |     100 |      100 |     100 |     100 |
+ src/modules/users/repositories/implementations |   45.83 |       20 |      40 |   52.94 |
+  SupabaseUsersRepository.ts                    |   45.83 |       20 |      40 |   52.94 | 11-17,37-49
+ src/modules/users/useCases/createUser          |   57.14 |      100 |       0 |      40 |
+  CreateUserUseCase.ts                          |   57.14 |      100 |       0 |      40 | 9-14
+ src/modules/users/useCases/deleteUser          |   66.66 |      100 |       0 |      50 |
+  DeleteUserUseCase.ts                          |   66.66 |      100 |       0 |      50 | 7-11
+ src/modules/users/useCases/getUser             |     100 |      100 |     100 |     100 |
+  GetUserUseCase.ts                             |     100 |      100 |     100 |     100 |
+ src/modules/users/useCases/listUsers           |     100 |      100 |     100 |     100 |
+  ListUsersUseCase.ts                           |     100 |      100 |     100 |     100 |
+ src/modules/users/useCases/updateUser          |   66.66 |      100 |       0 |      50 |
+  UpdateUserUseCase.ts                          |   66.66 |      100 |       0 |      50 | 10-14
+ src/routes                                     |     100 |      100 |     100 |     100 |
+  eventParticipantRoutes.ts                     |     100 |      100 |     100 |     100 |
+  eventRoutes.ts                                |     100 |      100 |     100 |     100 |
+  physicalAssessmentRoutes.ts                   |     100 |      100 |     100 |     100 |
+  professorRoutes.ts                            |     100 |      100 |     100 |     100 |
+  studentRoutes.ts                              |     100 |      100 |     100 |     100 |
+  trainingRoutes.ts                             |     100 |      100 |     100 |     100 |
+  userRoutes.ts                                 |     100 |      100 |     100 |     100 |
+ src/services                                   |   98.46 |    84.37 |     100 |   98.43 |
+  eventParticipantService.ts                    |     100 |      100 |     100 |     100 |
+  eventService.ts                               |     100 |      100 |     100 |     100 |
+  localStore.ts                                 |   95.89 |    84.37 |     100 |   97.18 | 125-126
+  physicalAssessmentService.ts                  |     100 |      100 |     100 |     100 |
+  professorService.ts                           |     100 |      100 |     100 |     100 |
+  studentService.ts                             |     100 |      100 |     100 |     100 |
+  trainingService.ts                            |     100 |      100 |     100 |     100 |
+  userService.ts                                |     100 |      100 |     100 |     100 |
+ src/shared/errors                              |     100 |      100 |     100 |     100 |
+  AppError.ts                                   |     100 |      100 |     100 |     100 |
+ src/shared/http                                |   97.41 |    90.65 |     100 |   97.02 |
+  accessPolicy.ts                               |   96.05 |    91.56 |     100 |   95.52 | 108,116,123
+  security.ts                                   |     100 |     87.5 |     100 |     100 | 52-56
 ------------------------------------------------|---------|----------|---------|---------|-------------------
 
 Test Suites: 25 passed, 25 total
 Tests:       159 passed, 159 total
 Snapshots:   0 total
-Time:        5.391 s
+Time:        6.515 s
 Ran all test suites.

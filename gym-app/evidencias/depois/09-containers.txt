@@ -1,0 +1,3 @@
+NAME               IMAGE            COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+gymapp-vpn-api-1   gymapp-vpn-api   "docker-entrypoint.s…"   api       14 seconds ago   Up 10 seconds (healthy)   3000/tcp
+gymapp-vpn-web-1   gymapp-vpn-web   "/docker-entrypoint.…"   web       11 seconds ago   Up 5 seconds (healthy)    127.0.0.1:8443->80/tcp

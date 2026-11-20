@@ -1,0 +1,24 @@
+
+> web@0.0.0 build
+> tsc -b && vite build
+
+vite v7.0.5 building for production...
+Generated route tree in 52ms
+transforming...
+✓ 1344 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                        0.33 kB │ gzip:   0.24 kB
+dist/assets/input-kc1XQWT0.js          0.41 kB │ gzip:   0.30 kB
+dist/assets/factory-CdVLidCz.js        1.41 kB │ gzip:   0.76 kB
+dist/assets/login-DZ1tnOl1.js          1.52 kB │ gzip:   0.86 kB
+dist/assets/index-CtnhTUTQ.js          6.97 kB │ gzip:   2.96 kB
+dist/assets/simple-grid-CENBUweu.js    7.67 kB │ gzip:   3.23 kB
+dist/assets/alunos-CwDSr_dt.js        13.60 kB │ gzip:   4.88 kB
+dist/assets/index-DY8wSi4f.js        649.37 kB │ gzip: 193.31 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.35s

@@ -1,14 +1,9 @@
 import { ErrorRequestHandler, RequestHandler, Response } from "express";
 import { ZodError } from "zod";
 
-export class AppError extends Error {
-  constructor(
-    public status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+import { AppError } from '../errors/AppError';
+export { AppError } from '../errors/AppError';
+
 const secrets = /password|senha|token|cookie|authorization|secret/i;
 export function sanitize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sanitize);
