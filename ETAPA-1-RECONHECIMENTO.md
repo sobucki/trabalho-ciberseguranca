@@ -135,7 +135,7 @@ cumprido (ele pede três usuários distintos, cada um com MFA).
 
 ## A tabela
 
-Preenchida em parte pela captura da tela `Status` de 26/11.
+Preenchida com as capturas de 26/11, guardadas em `capturas/etapa-1/`.
 
 | # | O que | Valor no **seu** console |
 | --- | --- | --- |
@@ -143,16 +143,27 @@ Preenchida em parte pela captura da tela `Status` de 26/11.
 | 2 | Nome do plano | **Premium, em teste** — cai para Starter em 27/11 |
 | 3 | Seats incluídos / em uso | **2 de 100** (1 usuário + 1 conector); vira **5** amanhã |
 | 4 | **Teste do Premium termina quando?** | **27/11 — amanhã** ⚠️ |
-| 5 | **Topology** (Full Mesh / Custom) | *falta* |
-| 6 | **WPC Subnet** (faixa IPv4) | *falta* |
-| 7 | Default Region | *falta* |
-| 8 | **DNS Proxy** ligado? | *falta* |
-| 9 | Default DNS Suffix (se houver) | *falta* |
-| 10 | `Shield` aparece no menu? | **sim** ✅ — faltam os sub-itens |
-| 11 | A política tem Domain **e** Traffic Filtering? | *falta* |
-| 12 | Dispositivos por usuário | *falta* |
-| 13 | Retenção de logs informada | *falta* |
-| 14 | Conectores disponíveis / em uso | **1 já existe**, consumindo 1 seat |
+| 5 | **Topology** | **Full Mesh** ✅ |
+| 6 | **WPC Subnet** (faixa IPv4) | ⚠️ **cortado na captura** — único valor que ainda falta |
+| 7 | Default Region | **São Paulo** |
+| 8 | **DNS Proxy** ligado? | **Enabled** ✅ |
+| 9 | Default DNS Suffix | **não definido** |
+| 10 | `Shield` no menu | **Overview, Policies, Metrics** ✅ |
+| 11 | A política tem Domain **e** Traffic Filtering? | **sim** — e também Domain Allow List e **Domain Block List** ✅ |
+| 12 | Dispositivos por usuário | *falta* — `Users → Devices` |
+| 13 | Retenção de logs | o seletor do Shield abre em **"Last 7 Days"**, coerente com os 7 dias |
+| 14 | Conectores em uso | **1**, consumindo 1 seat |
+
+### O que mais as telas mostraram
+
+| Item | Valor | Por que anotei |
+| --- | --- | --- |
+| SNAT | **Disabled** | O IP de origem do cliente é preservado. É isso que vai permitir correlacionar o mesmo evento nos três registros, na Etapa 8 |
+| IP Allocation Versions | **IPv4 Only** | O túnel receberá IPv4, que é exatamente o que `scripts/tunel.sh` procura |
+| Usuário existente | `Default` / Owner / auth **CloudConnexa** | Autenticação local por usuário e senha — é sobre ela que o MFA da Etapa 2 será ligado |
+| Política de Shield | **Default Policy**, marcada `System` | Domain e Traffic Filtering estão **Off**. É esta que vamos configurar |
+| Cobertura do Shield | 1 grupo de usuários, **unprotected** | O único grupo é o `Default` |
+| Menu `Settings` | WPC, Users, **User Authentication**, DNS, Notifications | `User Authentication` é por onde a Etapa 2 começa |
 
 ### Inventário atual do ambiente
 
@@ -163,16 +174,85 @@ para desfazer.
 
 O menu lateral tem `Status`, `Users`, `Networks`, `Hosts`, `Access`, `Shield`.
 
-### Correção ao roteiro: não existe `Settings` no menu lateral
+### ~~Correção ao roteiro: não existe `Settings` no menu lateral~~ — resolvido
 
-As telas 2 e 3 deste roteiro mandam ir em `Settings → WPC` e `Settings → DNS`, e **esse item
-não aparece** no menu lateral da sua conta. Ele deve estar em um destes dois lugares:
+O `Settings` existe e tem menu próprio: `WPC`, `Users`, `User Authentication`, `DNS`,
+`Notifications`. Ele não aparecia na primeira captura porque o menu lateral rola, e a tela
+`Status` mostrava o topo da lista.
 
-- no **widget da conta**, no rodapé do menu — clique na setinha ao lado de `Owner`;
-- no **ícone de grade** no canto superior esquerdo, ao lado do logo.
+---
 
-Se não estiver em nenhum dos dois, me mande a captura do que abre em cada um e eu refaço o
-caminho.
+## O que estas telas decidem
+
+### 1. `Full Mesh` tira do caminho a pergunta que podia matar o projeto
+
+A Etapa 3 existe para responder se dois Connect Clients se enxergam. Com **Full Mesh**, a
+própria tela declara a resposta: *"Full Mesh disables Access groups and allows full access
+between all connected resources."*
+
+Não é prova — prova é `ping` passando, e isso continua sendo a Etapa 3. Mas o risco deixou
+de ser "a arquitetura peer-to-peer do enunciado pode não se sustentar" e virou "falta
+executar". Também significa que **não precisamos gastar os 2 Access Groups do plano
+gratuito**, e que não há nada a configurar antes de conectar.
+
+### 2. `DNS Proxy: Enabled` elimina a falha mais silenciosa do trabalho
+
+Era o pré-requisito do Domain Filtering. Desligado, o Shield guardaria as regras e
+simplesmente não as aplicaria — e a Etapa 7 produziria a captura de um bloqueio que não
+bloqueia, sem nenhum erro em lugar nenhum. Já está ligado. Não toque nele.
+
+### 3. A `Default Policy` é a política certa, e é a única de que precisamos
+
+A tela de Policies diz: *"Custom policies apply to User Groups only. Networks and Hosts
+always inherit the Default Policy."* Como existe **um único grupo** (`Default`), configurar
+a Default Policy cobre os três usuários sem gastar a política extra. As abas são
+`Overview`, `Domain Filtering`, `Domain Allow List`, **`Domain Block List`** e
+`Traffic Filtering` — ou seja, tudo o que o enunciado pede cabe numa tela só:
+
+- **≥2 categorias de risco** → `Domain Filtering`, com os presets `Monitor Only`,
+  `Basic Protection`, `Safe Browsing`, `High Productivity` e `Custom`;
+- **facebook / instagram / tiktok** → `Domain Block List`;
+- **IDS/IPS** → `Traffic Filtering`, em `Per Category` ou `Per Priority`.
+
+Hoje os dois estão **Off**, com 0 categorias. Ligar é a Etapa 7.
+
+### 4. O próprio produto documenta o furo do DoH
+
+A caixa de ajuda do Domain Filtering diz, com todas as letras: *"Only DNS resolved through
+CloudConnexa is filtered; encrypted DNS such as DNS over HTTPS (DoH) can bypass it."*
+
+Isso vale ouro no relatório. A ressalva sobre DoH deixa de ser uma observação minha e passa
+a ser uma limitação declarada pelo fabricante — e ainda rende um parágrafo honesto na
+Reflexão Final sobre o que um filtro de DNS realmente garante.
+
+### 5. `SNAT: Disabled` é o que torna a Etapa 8 possível
+
+Com SNAT ligado, todo tráfego chegaria com o IP da região, e correlacionar "este acesso na
+aplicação é aquele usuário no CloudConnexa" ficaria impossível. Desligado, o IP de origem é
+o do túnel, e a tabela de correlação do Cap. 4 tem como ser construída.
+
+### 6. `Last 7 Days` confirma a retenção na tela
+
+O seletor de período do Shield abre em **"Last 7 Days"** e mostrou `Nov 19 – Nov 26`. É
+coerente com os 7 dias da tabela de preços, e reforça a regra: **gerar o evento e capturar
+na mesma sessão**, com as Etapas 2, 7 e 8 na janela de 03/12 a 10/12.
+
+---
+
+## Falta um valor, e é o mais importante
+
+A captura de `Settings → WPC` cortou justamente a **WPC Subnet** — o cabeçalho aparece, o
+valor ficou abaixo da dobra.
+
+É o filtro que distingue o túnel do CloudConnexa das seis `utun` da Apple nesta máquina.
+Sem ele, `scripts/tunel.sh` continua procurando em `100.96.0.0/11`, que é o padrão da
+documentação e provavelmente o seu, já que nada foi alterado — mas "provavelmente" é
+exatamente o que esta etapa existe para eliminar.
+
+**Role a página de `Settings → WPC` até o fim e mande mais uma captura.** Além da WPC
+Subnet, ela deve mostrar o Domain Routing Subnet logo abaixo.
+
+Se puder, aproveite e abra `Users → Devices` — é a linha 12, a única outra em aberto.
 
 ---
 

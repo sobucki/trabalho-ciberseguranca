@@ -144,7 +144,9 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 **Como se verifica:** `ping` do Usuário1 para o IP de túnel do Admin. Diagnóstico por camada, nessa ordem: `ping` → `nc -vz` → `curl`. Se o `ping` não passa, o problema é política no console, não código.
 
-**Se falhar:** ajustar Topology/Access Group. **Não há saída por Host Connector** se o plano contar conector como seat — Admin + Usuário1 + Usuário2 já ocupariam tudo. O plano B passa a ser demonstrar um usuário por vez e documentar a restrição.
+**O risco caiu muito (Etapa 1, 26/11).** A Topology da sua WPC é **Full Mesh**, e a própria tela declara: *"Full Mesh disables Access groups and allows full access between all connected resources."* Não é prova — prova é o `ping` passando —, mas o risco deixou de ser "a arquitetura pode não se sustentar" e virou "falta executar". Também não precisamos gastar nenhum dos 2 Access Groups, e não há nada a configurar antes de conectar.
+
+**Se falhar:** ajustar Topology/Access Group. ~~Não há saída por Host Connector~~ — há: são **5 seats**, e Admin + Usuário1 + Usuário2 + o conector atual somam 4, sobrando um. O plano B é um Host Connector; o plano C, demonstrar um usuário por vez e documentar a restrição.
 
 **Por que antes do código:** se isso não funcionar, a arquitetura peer-to-peer do enunciado não se sustenta e todo o resto muda.
 
@@ -243,7 +245,7 @@ LaTeX com abntex2 (já instalado), diagrama vetorial, os 4 capítulos na numera�
 | Etapa | Situação |
 | --- | --- |
 | 0. Empacotamento em Docker | **concluída** |
-| 1. Reconhecimento do console | **em andamento** — roteiro entregue, aguardando a tabela |
+| 1. Reconhecimento do console | **quase concluída** — 13 de 14 linhas; falta a WPC Subnet |
 | 2. Usuários e MFA | aguardando |
 | 3. Device-to-device | aguardando |
 | 4. Ativo mínimo | aguardando |
