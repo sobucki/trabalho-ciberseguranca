@@ -1,0 +1,42 @@
+PROVA DE ISOLAMENTO — 26/11/2026 19:33:04 -03
+
+Porta da aplicação:  8443
+Escutando em:        127.0.0.1
+IP desta máquina na LAN: 192.168.18.199
+IP do túnel:         <sem túnel ativo>
+Canário:             0.0.0.0:53539 (aberto só durante esta coleta)
+
+RESULTADOS  (000 = conexão recusada)
+
+  destino                aplicação  canário  
+  ---------------------- ------------ ----------
+  loopback               200          200       
+  LAN                    000          200       
+
+VEREDITO
+
+  ISOLAMENTO COMPROVADO PELA LAN.
+
+  O canário em 0.0.0.0 respondeu 200 pelo mesmo endereço, no mesmo
+  instante e pelo mesmo caminho em que a aplicação recusou. Logo o
+  caminho da LAN estava funcionando, e a recusa veio do endereço em
+  que a aplicação está bindada — não do roteador, não do isolamento
+  de clientes do Wi-Fi, não da permissão de Rede Local do macOS.
+
+SOCKET DE ESCUTA, COMO O SISTEMA O VÊ
+
+  COMMAND    PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+  com.docke 8575 sobucki  101u  IPv4 0x1d38b594bcb39cc6      0t0  TCP 127.0.0.1:8443 (LISTEN)
+
+INTERFACES utun EXAMINADAS
+
+  Faixa da WPC procurada: 100.96.0.0/11
+  
+    utun0    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun1    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun2    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun3    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun4    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun5    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+  
+  6 interfaces utun examinadas.

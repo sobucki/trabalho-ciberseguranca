@@ -161,6 +161,17 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 **Ponto fino:** aqui entra o **canário** — um segundo serviço deliberadamente aberto em `0.0.0.0`. Se o Usuário1 alcança o canário pela LAN e não alcança o nosso, a causa é o bind. Sem o canário, qualquer avaliador pode dizer "você só provou que a rede não passava".
 
+**Ferramentas, prontas e testadas em bancada (26/11):**
+
+| Script | O que faz |
+| --- | --- |
+| `scripts/tunel.sh` | Acha a `utun` do CloudConnexa pelo IPv4 dentro da faixa da WPC — as seis da Apple não têm IPv4 e se excluem sozinhas. `--detalhe` mostra o descarte de cada uma; `--bind PORTA` compara o IP bindado com o IP atual do túnel e **detecta o socket zumbi**. |
+| `scripts/evidencia-isolamento.sh` | Sobe o canário numa porta alta aleatória, testa aplicação e canário contra loopback, LAN e túnel no mesmo instante, grava `lsof` e o inventário das `utun`, e **escreve o próprio veredito**. Derruba o canário no `trap`, inclusive se interrompido. |
+
+A faixa padrão (`100.96.0.0/11`) é um valor que a Etapa 1 ainda vai confirmar; até lá, `WPC_SUBNET=<faixa> ./scripts/tunel.sh` sobrescreve.
+
+Os dois ramos do veredito já foram exercitados sem VPN, trocando só o `PUBLISH_IP`: com `127.0.0.1` dá *isolamento comprovado* (canário 200 pela LAN, aplicação 000); com `0.0.0.0` dá *a aplicação respondeu pela LAN*. O que falta é rodar com o túnel de pé.
+
 ---
 
 ### Etapa 5 — Trocar o mínimo pela aplicação de verdade ✅ *(em bancada; falta pelo túnel)*

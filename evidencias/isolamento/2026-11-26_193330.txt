@@ -1,0 +1,38 @@
+PROVA DE ISOLAMENTO — 26/11/2026 19:33:30 -03
+
+Porta da aplicação:  8443
+Escutando em:        *
+IP desta máquina na LAN: 192.168.18.199
+IP do túnel:         <sem túnel ativo>
+Canário:             0.0.0.0:42945 (aberto só durante esta coleta)
+
+RESULTADOS  (000 = conexão recusada)
+
+  destino                aplicação  canário  
+  ---------------------- ------------ ----------
+  loopback               200          200       
+  LAN                    200          200       
+
+VEREDITO
+
+  A APLICAÇÃO RESPONDEU PELA LAN com 200. Isto é o oposto do
+  pretendido: ela está alcançável fora do túnel. Confira PUBLISH_IP
+  no .env — provavelmente está 0.0.0.0.
+
+SOCKET DE ESCUTA, COMO O SISTEMA O VÊ
+
+  COMMAND    PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+  com.docke 8575 sobucki  107u  IPv4 0xc71b7503877533b9      0t0  TCP *:8443 (LISTEN)
+
+INTERFACES utun EXAMINADAS
+
+  Faixa da WPC procurada: 100.96.0.0/11
+  
+    utun0    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun1    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun2    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun3    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun4    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+    utun5    sem IPv4            -> descartada (Private Relay / Wi-Fi Calling)
+  
+  6 interfaces utun examinadas.
