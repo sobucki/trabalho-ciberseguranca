@@ -105,10 +105,12 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 ---
 
-### Etapa 1 — Reconhecimento do console, sem configurar nada
+### Etapa 1 — Reconhecimento do console, sem configurar nada 🔄
 **Pergunta:** quais são os números e nomes **reais** do seu CloudConnexa? Hoje estou trabalhando com valores da documentação pública, que podem não ser os do seu plano.
 
 **Quem faz:** você no console; eu monto o roteiro exato de onde clicar e o que anotar.
+
+➡️ **O roteiro está em [`ETAPA-1-RECONHECIMENTO.md`](ETAPA-1-RECONHECIMENTO.md)**, com a tabela a preencher e as capturas a tirar. Ele também corrige três premissas desta seção — em especial, **são 5 seats e não 3**, o que devolve o Host Connector como plano B da Etapa 3, e a instrução sobre o MFA na Etapa 2 está invertida diante da retenção de 7 dias.
 
 **A levantar:** nome do plano e limite de seats; se um conector consome seat; limite de devices por usuário; retenção de logs; valor da **WPC Subnet**; valor de **Topology**; se o **Shield** aparece no menu; se o **DNS Proxy** está ligado.
 
@@ -230,7 +232,7 @@ LaTeX com abntex2 (já instalado), diagrama vetorial, os 4 capítulos na numera�
 | Etapa | Situação |
 | --- | --- |
 | 0. Empacotamento em Docker | **concluída** |
-| 1. Reconhecimento do console | **próxima** |
+| 1. Reconhecimento do console | **em andamento** — roteiro entregue, aguardando a tabela |
 | 2. Usuários e MFA | aguardando |
 | 3. Device-to-device | aguardando |
 | 4. Ativo mínimo | aguardando |

@@ -1,0 +1,273 @@
+# Etapa 1 — Reconhecimento do console, sem configurar nada
+
+**Pergunta desta etapa:** quais são os números e nomes **reais** do seu CloudConnexa?
+
+Até agora trabalhei com valores da documentação pública. Eles podem não ser os do seu
+ambiente, e pelo menos três deles mudam decisões que já estão no `PLANO.md`.
+
+---
+
+## A regra única
+
+**Não altere nada.** Nem um toggle, nem um campo, nem para "testar e voltar".
+
+Isso não é zelo excessivo. No plano gratuito você tem **2 Access Groups** e **1 política
+de Shield**. Não há espaço para tentativa e erro: uma configuração feita antes de conhecer
+os limites é uma configuração feita às cegas, e desfazer no CloudConnexa nem sempre devolve
+o estado anterior — trocar a Topology de Full Mesh para Custom, por exemplo, **corta o
+acesso a tudo** até que os Access Groups existam.
+
+Esta etapa é só leitura e captura. A configuração começa na Etapa 2.
+
+---
+
+## Antes de abrir o console
+
+Você entra pelo endereço do seu **Cloud ID**, algo como `seunome.openvpn.com`. Não é o
+`openvpn.net`.
+
+Confirme no rodapé do menu lateral (o widget de conta) se você está como **Owner**. Só o
+Owner vê assinatura e cobrança; um Administrator não vê. Se aparecer "Administrator", a
+primeira pergunta da tabela fica sem resposta e precisamos saber disso agora.
+
+Crie a pasta das capturas antes de começar, para não ir salvando em Downloads:
+
+```bash
+mkdir -p /Users/sobucki/Projects/sobucki/ciberseguranca/trabalho-final/capturas/etapa-1
+```
+
+Capture a tela inteira, com o menu lateral visível. O menu é o que prova que a tela é do
+console, e não de um tutorial.
+
+---
+
+## O roteiro, tela por tela
+
+### 1. A assinatura — `Account` / `Subscription`
+
+No widget de conta, no rodapé do menu lateral.
+
+**Ler:** o nome do plano; quantos seats o plano dá; quantos estão em uso; e — isto é o mais
+importante da etapa — **se existe um teste do plano Premium em andamento e qual a data em
+que ele termina**.
+
+**Capturar:** `01-assinatura.png`
+
+**Por quê:** toda conta nova do CloudConnexa começa com **14 dias de teste do Premium, com
+100 seats**, e depois cai para o Starter com 5. Sua conta já existia em 19/11. Se o teste
+começou ali ou antes, ele termina **por volta de 03/12 — antes da entrega em 10/12**.
+
+Se você montar o ambiente agora contando com os números do teste, ele muda debaixo de você
+na semana da entrega. A regra que vale a partir de hoje: **dimensione tudo para 5 seats**,
+nunca para 100, mesmo que o console hoje mostre 100.
+
+### 2. `Settings → WPC`
+
+**Ler:**
+- **Topology** — `Full Mesh` ou `Custom`
+- **WPC Subnet** (a tela pode chamar de "VPN Subnets") — a faixa IPv4
+- **Default Region**
+
+**Capturar:** `02-settings-wpc.png`
+
+**Por quê:** a WPC Subnet é o filtro que todo o resto usa. Esta máquina tem **6 interfaces
+`utun` sem IPv4 nenhum** (Private Relay, Wi-Fi Calling), e o critério para achar o túnel do
+CloudConnexa é "a `utun` **com** IPv4 dentro da faixa da WPC". Se a faixa não for
+`100.96.0.0/11`, meus scripts estariam caçando o endereço errado.
+
+A Topology decide a Etapa 3: em `Full Mesh` os Access Groups estão **desligados** e todo
+mundo conectado se enxerga — que é o que o trabalho precisa, e de graça. Em `Custom`, o
+acesso entre dispositivos só existe se um Access Group disser que existe.
+
+### 3. `Settings → DNS`
+
+**Ler:**
+- se o **DNS Proxy** está ligado — fica dentro de `Advanced Configuration`
+- se há **Default DNS Suffix** definido
+- se há **DNS Records** cadastrados
+
+**Capturar:** `03-settings-dns.png`, com o `Advanced Configuration` aberto.
+
+**Por quê:** o DNS Proxy é **pré-requisito do Domain Filtering**. Com ele desligado, o
+Shield continua com as regras salvas e simplesmente não as aplica — e a Etapa 7 produziria
+captura de um bloqueio que não bloqueia. É a falha mais fácil de não perceber no trabalho
+inteiro.
+
+O Default DNS Suffix é o que vai permitir alcançar a aplicação por **nome interno** em vez
+de IP, que rende um print bem melhor no Cap. 3.
+
+### 4. `Shield`
+
+**Ler:** se o item existe no menu lateral; e dentro dele, quais sub-itens aparecem —
+`Policies`, `Metrics`, ou outros nomes. Abra a política existente e veja se ela tem as abas
+**Domain Filtering** e **Traffic Filtering** (IDS/IPS).
+
+**Capturar:** `04-shield-menu.png` e `05-shield-politica.png`
+
+**Por quê:** a documentação mais recente diz `Shield → Policies`; uma página mais antiga do
+mesmo manual diz `Shield → Configuration`. Preciso saber qual é o seu. E o plano gratuito
+dá **uma única política atribuível a grupo** — então as 2 categorias de risco e os três
+domínios do enunciado têm que caber todos nela. Não dá para separar por usuário.
+
+**Não mude o nível de proteção nem ligue nada aqui.** Só olhe.
+
+### 5. `Users` e `Users → Devices`
+
+**Ler:** quantos usuários existem hoje; e na aba Devices, quantos dispositivos cada usuário
+pode registrar.
+
+**Capturar:** `06-users.png`
+
+**Por quê:** no Starter é **1 dispositivo por usuário**. Você vai operar três dispositivos
+seus — então cada um precisa estar sob um **usuário diferente**, e não todos sob o seu. Se
+você registrar dois no mesmo usuário, o segundo é recusado e o enunciado deixa de ser
+cumprido (ele pede três usuários distintos, cada um com MFA).
+
+### 6. Retenção de logs
+
+**Ler:** onde o console informa a retenção. Pode estar na própria tabela de assinatura.
+
+**Capturar:** `07-retencao.png` (se a informação aparecer em tela)
+
+**Por quê:** ver a seção de calendário abaixo. Isto muda **a ordem** das etapas seguintes.
+
+---
+
+## A tabela
+
+Preenchida em parte pela captura da tela `Status` de 26/11.
+
+| # | O que | Valor no **seu** console |
+| --- | --- | --- |
+| 1 | Seu papel na conta | **Owner** ✅ |
+| 2 | Nome do plano | **Premium, em teste** — cai para Starter em 27/11 |
+| 3 | Seats incluídos / em uso | **2 de 100** (1 usuário + 1 conector); vira **5** amanhã |
+| 4 | **Teste do Premium termina quando?** | **27/11 — amanhã** ⚠️ |
+| 5 | **Topology** (Full Mesh / Custom) | *falta* |
+| 6 | **WPC Subnet** (faixa IPv4) | *falta* |
+| 7 | Default Region | *falta* |
+| 8 | **DNS Proxy** ligado? | *falta* |
+| 9 | Default DNS Suffix (se houver) | *falta* |
+| 10 | `Shield` aparece no menu? | **sim** ✅ — faltam os sub-itens |
+| 11 | A política tem Domain **e** Traffic Filtering? | *falta* |
+| 12 | Dispositivos por usuário | *falta* |
+| 13 | Retenção de logs informada | *falta* |
+| 14 | Conectores disponíveis / em uso | **1 já existe**, consumindo 1 seat |
+
+### Inventário atual do ambiente
+
+Lido da mesma tela: **1 usuário**, **1 dispositivo** registrado, **1 Network** com **1
+Connector**, **0 Hosts**. O assistente "Get Connected" está em 40%. Tráfego do mês: 66,61 KB
+— ou seja, o ambiente nunca foi usado de verdade, o que é bom: não há configuração legada
+para desfazer.
+
+O menu lateral tem `Status`, `Users`, `Networks`, `Hosts`, `Access`, `Shield`.
+
+### Correção ao roteiro: não existe `Settings` no menu lateral
+
+As telas 2 e 3 deste roteiro mandam ir em `Settings → WPC` e `Settings → DNS`, e **esse item
+não aparece** no menu lateral da sua conta. Ele deve estar em um destes dois lugares:
+
+- no **widget da conta**, no rodapé do menu — clique na setinha ao lado de `Owner`;
+- no **ícone de grade** no canto superior esquerdo, ao lado do logo.
+
+Se não estiver em nenhum dos dois, me mande a captura do que abre em cada um e eu refaço o
+caminho.
+
+---
+
+## O que eu já sei da documentação pública
+
+Tudo abaixo é do site oficial da OpenVPN, lido hoje. **Nada disso substitui o seu console** —
+é justamente o que a tabela existe para confirmar. Marquei o que é texto explícito e o que
+foi lido de uma tabela sem cabeçalho de coluna.
+
+| Item | Valor documentado | Confiança |
+| --- | --- | --- |
+| Seats no plano gratuito ("Starter") | **5** | explícito: "On the Free plan, you have 5 seats" |
+| O que é um seat | "um usuário ativado **ou** um conector" | explícito |
+| Conector offline consome seat? | **sim**; só para de consumir se **suspenso** | explícito |
+| Usuário consome seat? | só com status **active**; convidado ou suspenso não | explícito |
+| Teste inicial | 14 dias de Premium com 100 seats, depois cai para 5 | explícito |
+| Conectores no gratuito | 2 | lido de tabela sem cabeçalho |
+| Dispositivos por usuário | 1 | lido de tabela sem cabeçalho |
+| Access Groups | 2 | lido de tabela sem cabeçalho |
+| Política de IDS/IPS e Web Filtering | 1, atribuível a grupo | lido de tabela sem cabeçalho |
+| Retenção (todos os tipos de log) | **7 dias** | lido de tabela sem cabeçalho |
+| Shield no gratuito | **incluído** — "Internet security DNS filtering, IDS/IPS" consta em "All plans include" | explícito |
+| WPC Subnet padrão | `100.96.0.0/11` (IPv6: `fd:0:0:8000::/49`) | explícito |
+| Topology padrão | `Full Mesh` — Access Groups desligados | explícito |
+
+### Três correções ao `PLANO.md`
+
+1. **São 5 seats, não 3.** Eu havia registrado a leitura mais pessimista. Com 5, a conta
+   fecha assim: Admin + Usuário1 + Usuário2 = 3 seats, **sobram 2**.
+
+2. **Por isso o Host Connector voltou a ser viável.** O `PLANO.md` diz, na Etapa 3, que
+   "não há saída por Host Connector se o plano contar conector como seat". Conta — mas há
+   seats sobrando. Isso devolve um plano B real caso dois Connect Clients não se enxerguem.
+
+3. **A instrução da Etapa 2 sobre o MFA está invertida.** O plano manda gerar a falha de
+   MFA "logo depois de ativar, porque a retenção pode ser curta". Com retenção de **7 dias**
+   e entrega em **10/12**, gerar no dia 1 significa que o registro **já expirou** quando você
+   for capturá-lo. O correto é o oposto, e vale para todo evento de log deste trabalho:
+
+   > **Gere o evento e capture a tela na mesma sessão.** A evidência é a captura, não o log
+   > vivo. E deixe as etapas que dependem de log (2, 7 e 8) para os **últimos 7 dias** antes
+   > da entrega, para que o avaliador consiga reencontrar os registros se quiser conferir.
+
+---
+
+## A armadilha de calendário
+
+Hoje é **26/11**. Faltam **14 dias**. Dois relógios correm contra o trabalho:
+
+| Relógio | Prazo | Consequência de ignorar |
+| --- | --- | --- |
+| Teste do Premium | **27/11 — amanhã**, confirmado em tela | O ambiente cai de 100 para 5 seats |
+| Retenção de logs | 7 dias corridos | Evento gerado antes de **03/12** não estará no console em 10/12 |
+
+### A queda de amanhã é inofensiva, e a conta explica por quê
+
+Depois de amanhã são 5 seats. O trabalho precisa de:
+
+| Seat | Para quê |
+| --- | --- |
+| 1 | Admin — o usuário que já existe, dono da máquina que hospeda a aplicação |
+| 2 | Usuário1 |
+| 3 | Usuário2 |
+| 4 | o Connector que já existe hoje |
+| 5 | **livre** — reserva para o Host Connector, se a Etapa 3 precisar do plano B |
+
+**4 de 5 ocupados, com um de folga.** Não há nada a comprar e nada a fazer até amanhã.
+
+Duas consequências, ainda assim:
+
+- **Nunca crie um quarto usuário.** Com 5 seats e 1 conector, o teto é três. E lembre: um
+  usuário só consome seat quando está **active** — convidado ou suspenso, não.
+- **Decida na Etapa 3 se aquele Connector serve para alguma coisa.** Ele nasceu do
+  assistente "Get Connected" e provavelmente não é necessário: a arquitetura do enunciado é
+  device-to-device, a aplicação na máquina do Admin alcançada pelos outros dois direto pelo
+  IP do túnel. Se não servir, **suspenda** em vez de apagar — suspender devolve o seat e
+  preserva a configuração como evidência de que existiu.
+
+### A ordem que os dois relógios impõem
+
+Etapas **3, 4 e 6** não produzem log e podem ser feitas a qualquer momento — inclusive hoje.
+Etapas **2, 7 e 8** produzem os registros que o Cap. 4 exige, e ficam para a janela de
+**03/12 a 10/12**, para que o avaliador ainda os encontre no console.
+
+---
+
+## Quando você voltar com a tabela
+
+Eu faço três coisas, em ordem:
+
+1. Atualizo o `PLANO.md` com os valores reais e corrijo as três premissas acima.
+2. Ajusto o critério de detecção do túnel para a sua WPC Subnet de verdade.
+3. Monto o roteiro da Etapa 2 — os três usuários e o MFA — já sabendo quantos seats e
+   quantos dispositivos você tem.
+
+Se alguma tela não existir ou tiver outro nome, me diga o que **aparece** no lugar. O
+console muda de versão, e eu prefiro corrigir o roteiro a você adivinhar qual botão eu quis
+dizer.
