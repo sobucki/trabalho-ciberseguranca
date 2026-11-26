@@ -144,7 +144,7 @@ Preenchida com as capturas de 26/11, guardadas em `capturas/etapa-1/`.
 | 3 | Seats incluídos / em uso | **2 de 100** (1 usuário + 1 conector); vira **5** amanhã |
 | 4 | **Teste do Premium termina quando?** | **27/11 — amanhã** ⚠️ |
 | 5 | **Topology** | **Full Mesh** ✅ |
-| 6 | **WPC Subnet** (faixa IPv4) | ⚠️ **cortado na captura** — único valor que ainda falta |
+| 6 | **WPC Subnet** (faixa IPv4) | **`100.96.0.0/11`** ✅ — o padrão da documentação |
 | 7 | Default Region | **São Paulo** |
 | 8 | **DNS Proxy** ligado? | **Enabled** ✅ |
 | 9 | Default DNS Suffix | **não definido** |
@@ -239,20 +239,37 @@ na mesma sessão**, com as Etapas 2, 7 e 8 na janela de 03/12 a 10/12.
 
 ---
 
-## Falta um valor, e é o mais importante
+## 7. A WPC Subnet é a padrão, e o detector foi provado contra ela
 
-A captura de `Settings → WPC` cortou justamente a **WPC Subnet** — o cabeçalho aparece, o
-valor ficou abaixo da dobra.
+`100.96.0.0/11`, com **Domain Routing Subnet** em `100.80.0.0/12` logo abaixo.
 
-É o filtro que distingue o túnel do CloudConnexa das seis `utun` da Apple nesta máquina.
-Sem ele, `scripts/tunel.sh` continua procurando em `100.96.0.0/11`, que é o padrão da
-documentação e provavelmente o seu, já que nada foi alterado — mas "provavelmente" é
-exatamente o que esta etapa existe para eliminar.
+As duas faixas são vizinhas e **não se sobrepõem**: a de domínio vai até `100.95.255.255`
+e a do túnel começa em `100.96.0.0`. Isso importa porque um endereço de domain routing
+jamais pode ser confundido com um endereço de túnel. Rodei a aritmética de
+`scripts/tunel.sh` contra os limites reais:
 
-**Role a página de `Settings → WPC` até o fim e mande mais uma captura.** Além da WPC
-Subnet, ela deve mostrar o Domain Routing Subnet logo abaixo.
+| Endereço | Resultado | |
+| --- | --- | --- |
+| `100.96.0.0` | DENTRO | primeiro da faixa do túnel |
+| `100.127.255.255` | DENTRO | último da faixa do túnel |
+| `100.95.255.255` | fora | último do Domain Routing — corretamente excluído |
+| `100.80.0.1` | fora | Domain Routing |
+| `100.128.0.1` | fora | logo acima da faixa |
+| `192.168.18.199` | fora | a LAN desta máquina |
 
-Se puder, aproveite e abra `Users → Devices` — é a linha 12, a única outra em aberto.
+Nenhuma mudança é necessária: o padrão do script já era o valor certo. A diferença é que
+agora isso é um fato conferido, e não uma suposição.
+
+---
+
+## Etapa 1 encerrada
+
+Treze de catorze linhas respondidas. A que falta — **dispositivos por usuário**, em
+`Users → Devices` — não bloqueia nada: no Starter é 1 por usuário, e o trabalho precisa de
+exatamente 1 para cada um dos três. Fica para ser conferida de passagem na Etapa 2, quando
+você estiver registrando os dispositivos de qualquer forma.
+
+O roteiro da Etapa 2 está em [`ETAPA-2-USUARIOS-MFA.md`](ETAPA-2-USUARIOS-MFA.md).
 
 ---
 

@@ -122,14 +122,18 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 ---
 
-### Etapa 2 — Os três usuários e o MFA
+### Etapa 2 — Os três usuários e o MFA 🔄
 **Pergunta:** o segundo fator realmente barra o acesso?
 
 **Quem faz:** você cria os usuários e faz o enrollment nos 3 dispositivos; eu preparo a checklist de evidências.
 
-**Ponto fino:** desabilitar "trusted devices", senão o segundo fator deixa de ser pedido nos testes seguintes e a evidência fica fraca.
+➡️ **O roteiro está em [`ETAPA-2-USUARIOS-MFA.md`](ETAPA-2-USUARIOS-MFA.md).**
 
-**Ponto fino 2:** **gerar de propósito uma falha de MFA** logo depois de ativar. O Cap. 4 pede esse evento e a retenção de log pode ser curta — colher no fim seria tarde.
+**Ponto fino:** desabilitar "trusted devices", senão o segundo fator deixa de ser pedido nos testes seguintes e a evidência fica fraca. Confirmado na documentação: o `Allow Trusted Devices` dispensa o segundo fator por **30 dias**, mais do que todo o prazo restante.
+
+**Ponto fino 2, corrigido:** ~~gerar a falha de MFA logo depois de ativar~~ — com retenção de 7 dias, um evento gerado hoje não existe mais em 10/12. A falha deliberada fica para a janela de **03/12 a 10/12**, e a captura é feita **na mesma sessão** em que o evento é gerado.
+
+**Ponto fino 3:** o 2FA é **um interruptor único para toda a WPC**, e inclui os administradores. No instante em que for ligado, a conta do Owner passa a exigir segundo fator — com autenticador pronto e uma segunda sessão aberta como rede de segurança, senão o risco é ficar trancado fora do próprio console.
 
 **Como se verifica:** um login que entra e um que é barrado, ambos no Audit Log.
 
@@ -245,8 +249,8 @@ LaTeX com abntex2 (já instalado), diagrama vetorial, os 4 capítulos na numera�
 | Etapa | Situação |
 | --- | --- |
 | 0. Empacotamento em Docker | **concluída** |
-| 1. Reconhecimento do console | **quase concluída** — 13 de 14 linhas; falta a WPC Subnet |
-| 2. Usuários e MFA | aguardando |
+| 1. Reconhecimento do console | **concluída** — Full Mesh, DNS Proxy ligado, WPC `100.96.0.0/11` |
+| 2. Usuários e MFA | **próxima** — roteiro entregue |
 | 3. Device-to-device | aguardando |
 | 4. Ativo mínimo | aguardando |
 | 5. Aplicação de verdade | **concluída em bancada** — falta provar pelo túnel |
