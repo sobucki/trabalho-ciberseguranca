@@ -53,7 +53,7 @@ Levantado nesta máquina e na documentação oficial. Não precisamos refazer:
 
 **Comportamento que muda o projeto**
 - `bind()` num IP que não existe falha com `EADDRNOTAVAIL`. Ou seja: dá para fazer a aplicação **se recusar a subir** fora do túnel, e esse log é evidência melhor que um `curl` que falha.
-- **O socket zumbi.** Se a VPN cair com a aplicação no ar, o socket de escuta **não morre e não emite erro**: o `lsof` segue mostrando `LISTEN` num IP que já não existe, e a aplicação parece saudável enquanto está inalcançável. Supervisão por "o processo está vivo?" não detecta isso. Quem detecta é comparar o IP bindado com o IP atual do túnel.
+- **O socket zumbi.** Se a VPN cair com a aplicação no ar, o socket de escuta **não morre e não emite erro**: o `lsof` segue mostrando `LISTEN` num IP que já não existe, e a aplicação parece saudável enquanto está inalcançável. Supervisão por "o processo está vivo?" não detecta isso. Quem detecta é comparar o IP bindado com o IP atual do túnel — o que `scripts/tunel.sh --bind PORTA` faz. **E isto não é hipotético:** o `Connection Timeout` da WPC é de **24 h**, então a sessão cai sozinha por configuração, não por acidente.
 - O **macOS 15+ exige permissão de Rede Local (TCC)** para o terminal falar na LAN. Se estiver negada, o teste negativo "passa" pelo motivo errado e a conclusão fica inválida. Precisa de um canário para separar as causas.
 - **DoH do navegador e iCloud Private Relay furam o Shield**: resolvem DNS fora do túnel e o site bloqueado abre. Têm que ser desligados antes de qualquer captura.
 
@@ -146,6 +146,8 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 **Quem faz:** você conecta dois dispositivos; eu digo exatamente o que rodar.
 
+**Pré-requisito descoberto na Etapa 1:** o **Mac não está inscrito** como dispositivo, e a única vaga do Owner está ocupada por um iOS. Sem resolver isso na Etapa 2, não há como conectar ao túnel a máquina que hospeda o ativo — e esta etapa não roda.
+
 **Como se verifica:** `ping` do Usuário1 para o IP de túnel do Admin. Diagnóstico por camada, nessa ordem: `ping` → `nc -vz` → `curl`. Se o `ping` não passa, o problema é política no console, não código.
 
 **O risco caiu muito (Etapa 1, 26/11).** A Topology da sua WPC é **Full Mesh**, e a própria tela declara: *"Full Mesh disables Access groups and allows full access between all connected resources."* Não é prova — prova é o `ping` passando —, mas o risco deixou de ser "a arquitetura pode não se sustentar" e virou "falta executar". Também não precisamos gastar nenhum dos 2 Access Groups, e não há nada a configurar antes de conectar.
@@ -220,6 +222,14 @@ Conferido por fora, contra a pilha rodando:
 **Pergunta:** a filtragem ocorre **apenas** com o túnel ativo?
 
 **Como se verifica:** o mesmo roteiro de `dig`/`curl` rodado duas vezes, com e sem VPN, mais um domínio de controle que deve continuar funcionando nos dois estados. Antes de qualquer captura: DoH do navegador e Private Relay desligados.
+
+**⚠️ Risco levantado na Etapa 1: o grupo `Default` está com `Internet Access: Split Tunnel On`.** Com split tunnel, só o tráfego destinado à WPC entra no túnel — a navegação comum sai pela internet normal. O `Traffic Filtering` declara que *"inspects tunneled traffic"*, então o IDS/IPS provavelmente **não vê** o tráfego da demonstração.
+
+O `Domain Filtering` é outra história: ele age no DNS, e depende de o cliente continuar usando o resolvedor do CloudConnexa mesmo em split tunnel. Pode funcionar. **Não assuma nenhum dos dois** — verifique antes de montar as capturas.
+
+A correção, se necessária, é trocar o grupo para **Full Tunnel**, e isso tem que ser feito **perto da demonstração**, não antes: full tunnel manda todo o tráfego por São Paulo e muda o comportamento de rede da máquina enquanto estiver ligado.
+
+**Ordem sugerida:** ligar o Shield → testar com split tunnel → se o IDS/IPS não registrar nada, trocar para full tunnel e repetir. A diferença entre os dois é, ela própria, material para o relatório: mostra que a inspeção depende de o tráfego atravessar o túnel.
 
 ---
 

@@ -150,7 +150,7 @@ Preenchida com as capturas de 26/11, guardadas em `capturas/etapa-1/`.
 | 9 | Default DNS Suffix | **não definido** |
 | 10 | `Shield` no menu | **Overview, Policies, Metrics** ✅ |
 | 11 | A política tem Domain **e** Traffic Filtering? | **sim** — e também Domain Allow List e **Domain Block List** ✅ |
-| 12 | Dispositivos por usuário | *falta* — `Users → Devices` |
+| 12 | Dispositivos por usuário | **`Default Max Devices Per User = 1`** — é um *default*, com override por grupo |
 | 13 | Retenção de logs | o seletor do Shield abre em **"Last 7 Days"**, coerente com os 7 dias |
 | 14 | Conectores em uso | **1**, consumindo 1 seat |
 
@@ -262,14 +262,70 @@ agora isso é um fato conferido, e não uma suposição.
 
 ---
 
+## 8. O que a navegação no console acrescentou
+
+Levantado numa sessão paralela que percorreu o console pelo navegador, sem alterar nada.
+Três achados mudam o planejamento e um corrige um alarme meu.
+
+### A vaga de dispositivo do Owner está ocupada por um celular
+
+`Settings → Users` mostra `Devices: 1`, descrito como *default* que *"can be overwritten
+during the User Group configuration"*. E o botão `Add Device` do Owner está **desabilitado**,
+com o tooltip entregando o motivo: *"Max Devices Per User limit is reached. Check the
+Primary User Group or Settings > Users to update it."*
+
+O único dispositivo registrado é **iOS**, e **o Mac não está inscrito** — justamente a
+máquina que hospeda o ativo crítico. Com o limite em 1, o Admin não consegue conectar o Mac
+ao túnel enquanto a vaga estiver com o celular.
+
+Isso precisa ser resolvido **antes da Etapa 3**, e a solução está no roteiro da Etapa 2.
+
+### O Owner entra por Google, não por senha do CloudConnexa
+
+O login passa por `accounts.google.com` com `hd=upf.br`, e a aba Authentication do usuário
+diz: *"CloudConnexa Username & Password and OAuth (Google, Microsoft) are managed in My
+Account for the Owner."*
+
+O interruptor `Two-Factor Authentication` que está `Inactive` pertence ao método
+**CloudConnexa Username & Password**. Para os dois usuários a criar, ele vale. Para o
+Owner, que autentica por Google, **não está claro que se aplique** — o segundo fator dele
+pode ser o da conta Google, gerido em `My Account`.
+
+O enunciado pede três usuários com MFA obrigatório. Se o MFA do Admin for federado ao
+Google, a evidência do Cap. 1 muda de natureza para um dos três. É a primeira pergunta da
+Etapa 2.
+
+### `Allow Trusted Devices` já está `Inactive`
+
+A tela explica: *"Two-Factor Authentication is not enforced for trusted devices."* O "ponto
+fino" do `PLANO.md` já está satisfeito sem fazer nada. **Não mexa.**
+
+### Correção de um alarme meu
+
+Eu avisei que ligar o 2FA poderia **trancar você fora do próprio console**, por ser um
+interruptor que a documentação diz valer também para administradores. Com o login do Owner
+indo por Google, esse risco é **bem menor do que eu disse** — o interruptor provavelmente
+nem toca o seu caminho de autenticação.
+
+As precauções do roteiro continuam, porque custam trinta segundos e o "provavelmente" ainda
+não virou "conferido". Mas não é o perigo que pintei.
+
+### Valores menores, anotados
+
+| Item | Valor | Por quê |
+| --- | --- | --- |
+| SAML SSO | `Disabled` | Confirma que o 2FA do CloudConnexa é o aplicável, e não o de um IdP |
+| Connection Timeout | **24 h** | A sessão cai sozinha depois de 24 h. É exatamente o gatilho do **socket zumbi**: a VPN some, o `listen()` não morre, e `scripts/tunel.sh --bind` passa a ser a única forma de perceber |
+| DIVE | `Off` | — |
+| Profile Distribution | `Automatic` | Simplifica a inscrição dos dispositivos na Etapa 2 |
+| `Default` → Internet Access | **`Split Tunnel On`** | Risco para a Etapa 7, registrado no `PLANO.md` |
+
+---
+
 ## Etapa 1 encerrada
 
-Treze de catorze linhas respondidas. A que falta — **dispositivos por usuário**, em
-`Users → Devices` — não bloqueia nada: no Starter é 1 por usuário, e o trabalho precisa de
-exatamente 1 para cada um dos três. Fica para ser conferida de passagem na Etapa 2, quando
-você estiver registrando os dispositivos de qualquer forma.
-
-O roteiro da Etapa 2 está em [`ETAPA-2-USUARIOS-MFA.md`](ETAPA-2-USUARIOS-MFA.md).
+As catorze linhas estão respondidas. O roteiro da Etapa 2 está em
+[`ETAPA-2-USUARIOS-MFA.md`](ETAPA-2-USUARIOS-MFA.md).
 
 ---
 
