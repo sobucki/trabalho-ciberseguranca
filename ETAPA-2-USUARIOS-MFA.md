@@ -21,33 +21,64 @@ dispositivo do Admin está ocupada, e não se sabe qual é o segundo fator do Ad
 
 ---
 
-## Passo 1 — Qual é o SEU segundo fator?
+## Passo 1 — Qual é o SEU segundo fator? ✅ respondido
 
-Esta é a pergunta que decide o Capítulo 1.
+Verificado no console em 26/11, só leitura, sem alterar nada. Evidência em
+`capturas/etapa-2/00-my-account-seguranca.jpg`.
 
-O interruptor `Two-Factor Authentication` em `Settings → User Authentication` está
-`Inactive` e pertence ao método **CloudConnexa Username & Password**. Os dois usuários que
-vamos criar usarão esse método, e para eles o interruptor resolve.
+`My Account` tem as abas `Profile`, **`Security & Privacy`**, `Newsletters & Offers`,
+`Delete Account`. Em `Profile`, o Account Details mostra `91075@upf.br` marcado como
+**"Linked Google Account"**.
 
-Para você não. A aba Authentication do seu usuário diz: *"CloudConnexa Username & Password
-and OAuth (Google, Microsoft) are managed in **My Account** for the Owner."*
+E a aba `Security & Privacy` contém **apenas isto**:
 
-**Vá em `My Account` e veja o que existe na aba de segurança.** É lá que, segundo a própria
-tela, o método do Owner é gerido.
-
-Três desfechos possíveis, e os três são aceitáveis — o que não é aceitável é descobrir isso
-em 9 de dezembro:
-
-| O que você encontrar | O que fazemos |
+| Seção | Conteúdo |
 | --- | --- |
-| Há 2FA do CloudConnexa para o Owner | Liga, e os três usuários ficam simétricos. Melhor caso |
-| Só existe o vínculo com o Google | O seu segundo fator é o da conta Google. Documentamos como **identidade federada com MFA no IdP** — que é um padrão Zero Trust legítimo, e rende um parágrafo melhor que a simetria renderia |
-| Dá para definir uma senha CloudConnexa para o Owner | Aí você escolhe: ou vira usuário local como os outros, ou mantém o Google |
+| Change Password | *"You may change your password under the Google Account Settings."* + botão `Go to Google Account ↗` |
+| Passwordless Authentication | *"You can set up passwordless authentication under your Google Account Settings."* — botão `Set up` **desabilitado** |
 
-**Capture** o que aparecer → `capturas/etapa-2/00-my-account-seguranca.png`
+**Não existe opção de Two-Factor Authentication para o Owner.** Tudo é delegado ao Google.
 
-Me mande antes de ligar qualquer coisa. Esta é a única decisão da etapa que não dá para
-desfazer facilmente.
+Isso fecha a pergunta: o interruptor `Two-Factor Authentication` de
+`Settings → User Authentication` governa o método **CloudConnexa Username & Password**, que
+a sua conta **não usa**. Ligá-lo dará TOTP aos dois usuários que vamos criar, e não vai
+tocar no seu login.
+
+Dois efeitos colaterais, os dois bons: o risco de lockout que eu havia levantado **não
+existe** para você, e a sua conta não precisa de nenhuma precaução especial ao ligar o
+interruptor.
+
+### A decisão que isso força
+
+O enunciado quer três usuários com MFA obrigatório. Dois terão TOTP do CloudConnexa. O
+terceiro — você — tem MFA do Google, ou não tem nenhum.
+
+**Caminho A — o Admin é você, com MFA federado ao Google.** *(recomendado)*
+
+Seats: você + usuario1 + usuario2 + o conector = **4 de 5**, com um de folga para o Host
+Connector caso a Etapa 3 precise.
+
+A evidência do Cap. 1 fica com duas naturezas, e isso é defensável — **identidade federada
+com MFA no provedor** é padrão Zero Trust corrente, não uma gambiarra. Rende um parágrafo
+melhor na Reflexão Final do que a simetria renderia: mostra que o segundo fator pode viver
+fora do serviço que o exige, desde que o serviço confie no provedor.
+
+**O que você precisa conferir antes de escolher este caminho:** vá em
+`myaccount.google.com` → Segurança → **Verificação em duas etapas** e veja se está ativa na
+conta `upf.br`. Se estiver, capture — é a evidência do Admin no Cap. 1. Se estiver
+desativada e você puder ativar, ative. Se a instituição bloquear, caia no caminho B.
+
+**Caminho B — o Admin vira um usuário CloudConnexa novo, e o Owner fica só como dono da
+conta.**
+
+Os três usuários da demonstração passam a ter TOTP idêntico, e a evidência fica uniforme.
+
+O custo: são **três** usuários a criar em vez de dois, e a conta vai a **5 de 5 seats** —
+sem folga para o Host Connector, a menos que você suspenda o conector atual. O Owner fica
+sem dispositivo, porque os três aparelhos vão para o trio da demonstração.
+
+**Minha recomendação é o A**, e a decisão é sua. Confira a Verificação em Duas Etapas do
+Google primeiro: ela é o que torna o A viável ou não.
 
 ---
 
@@ -106,9 +137,10 @@ Só depois que o Passo 1 estiver respondido.
    mostrariam um login entrando direto.
 3. `Update` → confira o diálogo → `Confirm`.
 
-**As precauções, que continuam valendo:** autenticador TOTP aberto no celular, e uma segunda
-janela do navegador já autenticada no console. Custa trinta segundos e cobre o caso de o
-interruptor alcançar o Owner apesar do Google.
+**As precauções deixaram de ser necessárias.** O Passo 1 confirmou que a sua conta não tem
+2FA do CloudConnexa para ser ligado: o interruptor governa só o método Username & Password,
+e você entra por Google. Ligá-lo não pode te trancar fora. Se quiser manter a segunda
+janela aberta por hábito, tudo bem — mas não é mais uma precaução, é zelo.
 
 **Capture:** a tela salva, com 2FA ligado e trusted devices inativo →
 `capturas/etapa-2/02-2fa-ligado.png`
@@ -180,7 +212,7 @@ documentamos a limitação — mais honesto que forçar uma evidência que o pro
 
 | | |
 | --- | --- |
-| 1 | Sabemos qual é o segundo fator do Admin, e ele está ativo |
+| 1 | ✅ Sabemos qual é o segundo fator do Admin: o do Google. Falta confirmar que a Verificação em Duas Etapas está ativa, e capturar |
 | 2 | `Two-Factor Authentication` ligado, `Allow Trusted Devices` inativo |
 | 3 | Três usuários no grupo `Default`, 4 de 5 seats |
 | 4 | **O Mac inscrito sob o Admin** — sem isso a Etapa 3 não roda |
