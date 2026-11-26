@@ -48,37 +48,53 @@ Dois efeitos colaterais, os dois bons: o risco de lockout que eu havia levantado
 existe** para você, e a sua conta não precisa de nenhuma precaução especial ao ligar o
 interruptor.
 
-### A decisão que isso força
+### Decisão tomada: caminho A
 
-O enunciado quer três usuários com MFA obrigatório. Dois terão TOTP do CloudConnexa. O
-terceiro — você — tem MFA do Google, ou não tem nenhum.
+**O Admin é o Owner, com MFA federado ao Google.** Seats: você + `usuario1` + `usuario2` +
+o conector = **4 de 5**, com um de folga para o Host Connector se a Etapa 3 precisar.
 
-**Caminho A — o Admin é você, com MFA federado ao Google.** *(recomendado)*
+### O argumento do Cap. 1, e por que a captura de hoje é a peça que faltava
 
-Seats: você + usuario1 + usuario2 + o conector = **4 de 5**, com um de folga para o Host
-Connector caso a Etapa 3 precise.
+Um leitor rigoroso do enunciado pode objetar: *"o MFA do Admin não é imposto pelo
+CloudConnexa"*. A resposta é uma cadeia de três elos, e os três são demonstráveis:
 
-A evidência do Cap. 1 fica com duas naturezas, e isso é defensável — **identidade federada
-com MFA no provedor** é padrão Zero Trust corrente, não uma gambiarra. Rende um parágrafo
-melhor na Reflexão Final do que a simetria renderia: mostra que o segundo fator pode viver
-fora do serviço que o exige, desde que o serviço confie no provedor.
+1. **O CloudConnexa delega a autenticação do Owner ao Google.** É exatamente o que a
+   captura `00-my-account-seguranca.jpg` mostra: a aba Security & Privacy não oferece senha
+   nem segundo fator próprios, só remete ao Google. Esta é a prova da delegação, e era o
+   elo que faltava.
+2. **O Google exige o segundo fator.** Evidenciado pela tela de Verificação em Duas Etapas.
+3. **Logo, não há caminho até o CloudConnexa que não passe por um segundo fator.**
 
-**O que você precisa conferir antes de escolher este caminho:** vá em
-`myaccount.google.com` → Segurança → **Verificação em duas etapas** e veja se está ativa na
-conta `upf.br`. Se estiver, capture — é a evidência do Admin no Cap. 1. Se estiver
-desativada e você puder ativar, ative. Se a instituição bloquear, caia no caminho B.
+O MFA não deixa de ser obrigatório por ser imposto um nível acima. É **identidade federada
+com MFA no provedor** — padrão Zero Trust corrente, não concessão. E rende na Reflexão
+Final um parágrafo que a simetria não renderia: o segundo fator pode viver fora do serviço
+que o exige, desde que o serviço confie no provedor e **não aceite outro caminho de
+entrada**. Essa última cláusula é o que a captura prova.
 
-**Caminho B — o Admin vira um usuário CloudConnexa novo, e o Owner fica só como dono da
-conta.**
+### O que falta deste passo
 
-Os três usuários da demonstração passam a ter TOTP idêntico, e a evidência fica uniforme.
+Vá em `myaccount.google.com` → Segurança → **Verificação em duas etapas**, confirme que
+está ativa na conta `upf.br` e capture →
+`capturas/etapa-2/00b-google-2sv.png`
 
-O custo: são **três** usuários a criar em vez de dois, e a conta vai a **5 de 5 seats** —
-sem folga para o Host Connector, a menos que você suspenda o conector atual. O Owner fica
-sem dispositivo, porque os três aparelhos vão para o trio da demonstração.
+É o elo 2. Sem ele a cadeia não fecha.
 
-**Minha recomendação é o A**, e a decisão é sua. Confira a Verificação em Duas Etapas do
-Google primeiro: ela é o que torna o A viável ou não.
+Se estiver desativada e você puder ativar, ative. Se a instituição bloquear, me diga — aí a
+alternativa é criar um terceiro usuário CloudConnexa para o papel de Admin, ao custo de
+ocupar todos os 5 seats e perder a folga do Host Connector.
+
+### A matriz de evidências do Capítulo 1
+
+Três usuários, duas naturezas de prova. Isto é o que precisa existir ao fim da etapa:
+
+| Usuário | Método | Prova de que o MFA existe | Prova de que é **exigido** |
+| --- | --- | --- | --- |
+| **Admin** (Owner) | Google OAuth | `00-my-account-seguranca.jpg` (delegação) + `00b-google-2sv.png` | Captura do login do CloudConnexa caindo no prompt do Google |
+| `usuario1` | CloudConnexa + TOTP | Tela de inscrição do autenticador | Login do OpenVPN Connect pedindo o código |
+| `usuario2` | CloudConnexa + TOTP | Idem | Idem |
+
+A coluna da direita é a que vale. Uma tela de configuração mostra que o MFA **existe**; só
+a tela do login mostra que ele é **exigido**.
 
 ---
 
@@ -212,12 +228,13 @@ documentamos a limitação — mais honesto que forçar uma evidência que o pro
 
 | | |
 | --- | --- |
-| 1 | ✅ Sabemos qual é o segundo fator do Admin: o do Google. Falta confirmar que a Verificação em Duas Etapas está ativa, e capturar |
-| 2 | `Two-Factor Authentication` ligado, `Allow Trusted Devices` inativo |
-| 3 | Três usuários no grupo `Default`, 4 de 5 seats |
-| 4 | **O Mac inscrito sob o Admin** — sem isso a Etapa 3 não roda |
-| 5 | Os três dispositivos com segundo fator inscrito |
-| 6 | Pelo menos uma captura do código sendo **exigido** |
+| 1 | ✅ O segundo fator do Admin é o do Google, e o caminho A está decidido |
+| 2 | A Verificação em Duas Etapas do Google confirmada ativa e capturada |
+| 3 | `Two-Factor Authentication` ligado, `Allow Trusted Devices` inativo |
+| 4 | Três usuários no grupo `Default`, 4 de 5 seats |
+| 5 | **O Mac inscrito sob o Admin** — sem isso a Etapa 3 não roda |
+| 6 | Os dois usuários novos com TOTP inscrito |
+| 7 | A matriz de evidências acima preenchida, com a coluna "é exigido" completa |
 
 Com isso o **Capítulo 1 fica inteiro**, menos o evento de falha, que é de dezembro.
 

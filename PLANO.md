@@ -133,7 +133,9 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 **Ponto fino 2, corrigido:** ~~gerar a falha de MFA logo depois de ativar~~ — com retenção de 7 dias, um evento gerado hoje não existe mais em 10/12. A falha deliberada fica para a janela de **03/12 a 10/12**, e a captura é feita **na mesma sessão** em que o evento é gerado.
 
-**Ponto fino 3:** o 2FA é **um interruptor único para toda a WPC**, e inclui os administradores. No instante em que for ligado, a conta do Owner passa a exigir segundo fator — com autenticador pronto e uma segunda sessão aberta como rede de segurança, senão o risco é ficar trancado fora do próprio console.
+**Ponto fino 3, resolvido em 26/11:** o 2FA é um interruptor único para toda a WPC, mas governa só o método **CloudConnexa Username & Password**. A conta do Owner é **Linked Google Account** — a aba `My Account → Security & Privacy` não oferece senha nem segundo fator próprios, apenas remete ao Google. Ligar o interruptor dá TOTP aos dois usuários novos e **não toca no login do Admin**. ~~O risco de lockout~~ não existe.
+
+**A decisão do Cap. 1 (caminho A):** o Admin permanece sendo o Owner, com **MFA federado ao Google**. A evidência fica com duas naturezas, e a cadeia que a sustenta tem três elos: o CloudConnexa delega a autenticação ao Google (provado pela captura da aba Security & Privacy), o Google exige o segundo fator, logo não há entrada que o dispense. É identidade federada com MFA no provedor — material direto para a Reflexão Final.
 
 **Como se verifica:** um login que entra e um que é barrado, ambos no Audit Log.
 
