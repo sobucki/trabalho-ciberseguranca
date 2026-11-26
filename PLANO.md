@@ -17,6 +17,8 @@ Ao fim de cada etapa eu paro, te mostro o resultado e só sigo com o seu aval. N
 
 **Regra de ouro da ordem:** a etapa que pode inviabilizar o projeto inteiro vem primeiro. Não faz sentido escrever uma linha de código antes de saber se dois clientes VPN conseguem se ver.
 
+*Nota sobre a Etapa 5, que saiu fora de ordem.* A aplicação foi construída antes da Etapa 3, por decisão sua. Não fere a regra: o mecanismo que o trabalho precisa provar — publicação só no endereço do túnel — já estava demonstrado na Etapa 0 e **não depende do que a aplicação faz por dentro**. Se a Etapa 3 falhar, a arquitetura muda; o código continua servindo. O que não pode acontecer é o inverso: adiar a Etapa 3 porque há código para escrever.
+
 ---
 
 ## O que o enunciado exige
@@ -63,7 +65,7 @@ Levantado nesta máquina e na documentação oficial. Não precisamos refazer:
 - Pelas páginas de preço: no plano gratuito um "seat" é *um usuário ativado **ou** um conector*, com 1 device por usuário e retenção de logs de 7 dias. **Isso ainda não foi confirmado no seu console** — é a pergunta da Etapa 1.
 
 **Sobre a aplicação**
-- O `gym-app` (backend Express 5 + TS 5.8) **instala e compila limpo no Node 24**, tem 21 suítes / 112 testes passando, e seu `web/` (Vite 7 + React 19 + Chakra) também compila. Dois poréns: todo DAO fala com **Supabase** e o `web/` tem rotas stub.
+- O `gym-app` (backend Express 5 + TS 5.8; `web/` em Vite 7 + React 19 + Chakra) **instala e compila limpo no Node 24**. Os dois poréns de então — todo DAO falando com **Supabase**, e rotas stub no `web/` — foram resolvidos na Etapa 5. Hoje são **25 suítes / 159 testes** passando, os 112 originais entre eles, com 94,11% de statements cobertos.
 - O par `dashboard` + `meme-stock-exchange` é de 2021: a sua investigação prévia (o `investigacao-memes.md`, que não está mais nesta pasta) já comprovou **por execução** que o build do front **falha no Node 24** — `ERR_PACKAGE_PATH_NOT_EXPORTED` no subpath `postcss/lib/tokenize`, por causa do `postcss-safe-parser` 5.0.2 travado no `yarn.lock` —, e que o backend exige PostgreSQL local, S3 e scraping ao vivo contra um site que pode ter mudado de layout.
 
 ---
@@ -96,10 +98,10 @@ Na etapa da VPN, `PUBLISH_IP` passa a ser o IP do túnel. Nenhum esquecimento co
 
 Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes do Wi-Fi ou à permissão de Rede Local do macOS. É o experimento A/B que a Etapa 6 exigiria, antecipado e já respondido.
 
-**Pendências que isto revelou:**
+**Pendências que isto revelou — ambas fechadas na Etapa 5:**
 
-1. **A camada de dados.** Com Supabase de placeholder a API sobe, mas `GET /api/students` devolve `{"error":"TypeError: fetch failed"}`. Nenhuma rota de dados funciona até a Etapa 5.
-2. **Três cartões vazios.** O `web` não compilava: `TS6133` em `main-content.tsx:115`, porque o bloco que usava a variável `aluno` está **comentado** (um `HStack` com `Avatar`, nome, tipo e horário — provavelmente comentado quando o Chakra v3 mudou a API do `Avatar`). Apliquei a correção mínima (`_aluno`) com a causa anotada no código, para destravar o build. A tela "Treinos de Hoje" hoje mostra três cartões em branco. Restaurar aquele bloco é trabalho de UI e fica para decisão sua.
+1. ~~**A camada de dados.**~~ Com Supabase de placeholder a API subia, mas `GET /api/students` devolvia `{"error":"TypeError: fetch failed"}`. **Resolvido:** armazém SQLite local, sem nuvem.
+2. ~~**Três cartões vazios.**~~ O `web` não compilava: `TS6133` em `main-content.tsx:115`, porque o bloco que usava a variável `aluno` estava **comentado** (um `HStack` com `Avatar`, nome, tipo e horário — comentado quando o Chakra v3 mudou a API do `Avatar`). A correção mínima (`_aluno`) destravou o build e deixou a tela "Treinos de Hoje" com três cartões em branco. **Resolvido:** o bloco voltou com `Avatar.Root`/`Avatar.Fallback` do Chakra 3, exibindo iniciais locais, sem foto externa.
 
 ---
 
@@ -159,12 +161,30 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 ---
 
-### Etapa 5 — Trocar o mínimo pela aplicação de verdade
+### Etapa 5 — Trocar o mínimo pela aplicação de verdade ✅ *(em bancada; falta pelo túnel)*
 **Pergunta:** o `gym-app` sobe sob as mesmas condições, sem depender de nuvem?
 
-**Quem faz:** eu; com uma decisão sua antes (ver decisões abertas).
+**Resultado:** sobe, e sem nuvem nenhuma. A troca da camada de dados coube em duas linhas — `services/supabase.ts` passou a reexportar um armazém SQLite local (`node:sqlite`, sem dependência nativa) — e **os sete DAOs não foram tocados**: o adaptador implementa as cinco cadeias que eles usam. O banco mora no volume `dados-api`, com arquivo `0600`, e sobrevive a `docker compose restart`.
 
-**Como se verifica:** a tela de alunos abrindo no navegador do Usuário1, pelo nome interno, e o teste do projeto continuando verde.
+**O que entrou junto, por decisão sua: o antes e depois de segurança.** A aplicação deixou de ser casca. Hoje tem login com sessão (JWT HS256 em cookie `HttpOnly`/`SameSite=Strict`, 15 min, revogável no logout), dois perfis com escopo por vínculo, CRUD completo de alunos e o endurecimento do que já existia. Tudo medido em `gym-app/SEGURANCA.md`, com evidências em `gym-app/evidencias/depois/` e o estado anterior preservado em `capturas/antes/`.
+
+Conferido por fora, contra a pilha rodando:
+
+| Teste | Antes | Depois |
+| --- | --- | --- |
+| `GET /api/students` sem credencial | `500` com `TypeError: fetch failed` | **`401`** `Autenticação necessária.` |
+| Cabeçalhos | `X-Powered-By`, `Access-Control-Allow-Origin: *` | ambos ausentes; CSP, `nosniff`, `no-store` |
+| Aluno lista alunos | n/a | **1 ficha** — a dele |
+| Aluno pede ficha alheia | n/a | **`404`** — e não `403`, que confirmaria a existência |
+| Aluno cria ficha | n/a | **`403`** |
+| Corpo inválido | `500` | **`400`** com o campo |
+| 6 logins errados seguidos | n/a | `[401,401,401,401,401,` **`429`** `]`, `Retry-After: 900` |
+
+**Por que isto importa para o relatório.** Não é exigência do enunciado — ele trata a aplicação como o ativo, com a segurança na rede e na identidade. É o que dá substância à **Reflexão Final**: a VPN controla *como chegar*, não *quem pode ler o prontuário de quem*. Com o "antes" preservado em git, o argumento é demonstrado em vez de dissertado.
+
+**Ressalva honesta:** a validação roda **antes** da autorização. Um aluno com corpo inválido recebe `400` com o nome do campo faltante, e só com corpo válido chega ao `403` — quem não pode escrever ainda mapeia o schema. É pequeno, mas se a banca perguntar sobre menor privilégio, a resposta certa é essa.
+
+**O que falta:** a verificação original desta etapa — a tela de alunos abrindo no navegador do Usuário1, **pelo túnel** e pelo nome interno. Depende das Etapas 1 a 4.
 
 ---
 
@@ -199,8 +219,9 @@ LaTeX com abntex2 (já instalado), diagrama vetorial, os 4 capítulos na numera�
 ## Decisões ainda abertas
 
 1. ~~Versionar esta pasta com git?~~ **Resolvido:** a pasta é o repositório `sobucki/trabalho-ciberseguranca`, e o `gym-app` entrou nele como código normal (ver `gym-app/ORIGEM.md`). Fica o cuidado permanente: a CA da disciplina em `../certificados/` tem chaves privadas em claro, e nada de `*.key`, `*.pem` ou `.env` pode entrar neste repo.
-2. **A aplicação.** O `gym-app` é a escolha técnica melhor, mas depende de resolver o Supabase. As opções são: reativar o projeto Supabase (depende de internet na hora da demonstração), ou substituir a camada de dados por um armazém local. Decidir na Etapa 5 — não bloqueia as Etapas 1 a 4.
-3. **Equipe.** O enunciado permite grupos de até 3. Isso muda quem opera os dispositivos nas Etapas 3 e 6.
+2. ~~**A aplicação.**~~ **Resolvido na Etapa 5:** a camada de dados virou um armazém SQLite local, não o Supabase. A demonstração não depende de internet nem de conta de terceiro no momento em que não pode falhar.
+3. **TLS na própria aplicação.** Hoje o transporte é HTTP puro e o cookie de sessão vai com `COOKIE_SECURE=false`. Existe a CA da disciplina em `../certificados/`: dá para emitir um certificado para o nome interno e ligar TLS no nginx, o que permitiria `COOKIE_SECURE=true` e HSTS. **Não é exigido** — o túnel já cifra o transporte —, mas é pergunta previsível de banca. Decidir depois da Etapa 7, quando o nome interno estiver definido.
+4. **Equipe.** O enunciado permite grupos de até 3. Isso muda quem opera os dispositivos nas Etapas 3 e 6.
 
 ---
 
@@ -213,7 +234,7 @@ LaTeX com abntex2 (já instalado), diagrama vetorial, os 4 capítulos na numera�
 | 2. Usuários e MFA | aguardando |
 | 3. Device-to-device | aguardando |
 | 4. Ativo mínimo | aguardando |
-| 5. Aplicação de verdade | aguardando |
+| 5. Aplicação de verdade | **concluída em bancada** — falta provar pelo túnel |
 | 6. Provas de isolamento | aguardando |
 | 7. Shield | aguardando |
 | 8. Auditoria | aguardando |
