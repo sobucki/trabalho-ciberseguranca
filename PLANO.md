@@ -62,7 +62,7 @@ Levantado nesta máquina e na documentação oficial. Não precisamos refazer:
 - `Shield → Metrics` filtra por período, Domain/Traffic e Monitored/Blocked, com breakdown por usuário e **Export All Events to CSV**.
 - `Settings → WPC` tem **Topology**, **WPC Subnet** (padrão `100.96.0.0/11`), Default Region. `Settings → DNS` tem **DNS Records**, **Default DNS Suffix**, **DNS Proxy**.
 - **DNS Proxy ligado é pré-requisito** tanto dos DNS Records quanto do Domain Filtering.
-- Pelas páginas de preço: no plano gratuito um "seat" é *um usuário ativado **ou** um conector*, com 1 device por usuário e retenção de logs de 7 dias. **Isso ainda não foi confirmado no seu console** — é a pergunta da Etapa 1.
+- **Confirmado no console (26/11):** um "seat" é mesmo *um usuário **ativado** ou um conector* — criar usuário não move o medidor; ele só sobe quando o convite é aceito. `Default Max Devices Per User` é **1**, explícito em `Settings → Users`. Retenção de 7 dias. O trial de 100 seats cai para **5** em 27/11, e o que se perde está listado em `capturas/etapa-2/08-plano-gratuito-perdas.png` — **o Shield não está entre as perdas**. Com 3 usuários + 1 conector a conta fecha em **4 de 5**.
 
 **Sobre a aplicação**
 - O `gym-app` (backend Express 5 + TS 5.8; `web/` em Vite 7 + React 19 + Chakra) **instala e compila limpo no Node 24**. Os dois poréns de então — todo DAO falando com **Supabase**, e rotas stub no `web/` — foram resolvidos na Etapa 5. Hoje são **25 suítes / 159 testes** passando, os 112 originais entre eles, com 94,11% de statements cobertos.
@@ -105,7 +105,7 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 ---
 
-### Etapa 1 — Reconhecimento do console, sem configurar nada 🔄
+### Etapa 1 — Reconhecimento do console, sem configurar nada ✅
 **Pergunta:** quais são os números e nomes **reais** do seu CloudConnexa? Hoje estou trabalhando com valores da documentação pública, que podem não ser os do seu plano.
 
 **Quem faz:** você no console; eu monto o roteiro exato de onde clicar e o que anotar.
@@ -122,7 +122,7 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 ---
 
-### Etapa 2 — Os três usuários e o MFA 🔄
+### Etapa 2 — Os três usuários e o MFA ✅
 **Pergunta:** o segundo fator realmente barra o acesso?
 
 **Quem faz:** você cria os usuários e faz o enrollment nos 3 dispositivos; eu preparo a checklist de evidências.
@@ -137,14 +137,45 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 **A decisão do Cap. 1 (caminho A):** o Admin permanece sendo o Owner, com **MFA federado ao Google**. A evidência fica com duas naturezas, e a cadeia que a sustenta tem três elos: o CloudConnexa delega a autenticação ao Google (provado pela captura da aba Security & Privacy), o Google exige o segundo fator, logo não há entrada que o dispense. É identidade federada com MFA no provedor — material direto para a Reflexão Final.
 
-**Como se verifica:** um login que entra e um que é barrado, ambos no Audit Log.
+**Resultado (26/11).** Os três usuários existem no grupo `Default`, o `Two-Factor
+Authentication` está `Active` com `Allow Trusted Devices` `Inactive`, e a matriz de
+evidências do Cap. 1 está preenchida **nas duas colunas**. A captura canônica do "é exigido"
+é o OpenVPN Connect em `DISCONNECTED` ao lado do desafio TOTP no navegador; a do Admin é a
+cadeia de cinco telas que termina no callback com `iss=https://accounts.google.com` na barra
+de endereço.
 
-**O que fica:** Cap. 1 inteiro.
+**Um desvio que quase custou a Etapa 3:** o primeiro Mac a entrar no túnel foi o Mac mini,
+sob o `usuario2`, e não a máquina que hospeda a aplicação. Corrigido sem apagar dispositivo
+nenhum — o MacBook Pro entrou sob o Admin, usando a vaga que a remoção do iOS havia
+liberado.
+
+**Três descobertas que o roteiro não previa**, todas detalhadas no documento da etapa:
+
+- o grupo `Default` está com **`Connect Auth: On prior auth timeout`** — é por isso que o
+  segundo fator não é pedido a cada reconexão, e não por falha nem por trusted devices;
+- o Audit Log classifica falhas por **porta de entrada**, não por causa: `Admin Portal`,
+  `Client` e `User Portal Login Failure`, sem nenhum tipo específico de MFA. O Cap. 4 deve
+  assumir essa limitação;
+- **ligar o 2FA não é auditado** — `Entity Type = Settings Configuration` não retorna nada
+  nos últimos 7 dias. O log cobre CRUD de entidades e logins, não configuração.
+
+**O que fica:** Cap. 1 inteiro, menos a falha de MFA — janela de 03/12 a 10/12.
 
 ---
 
-### Etapa 3 — A pergunta que pode matar o projeto
+### Etapa 3 — A pergunta que pode matar o projeto ✅
 **Pergunta:** dois Connect Clients conseguem se ver? O Usuário1 alcança o IP de túnel do Admin?
+
+**Resultado (26/11): sim, e por dois caminhos de rede distintos.** O Admin hospeda a
+aplicação em `100.96.1.4`. O `usuario2`, do Mac mini (`100.96.1.3`), abriu
+`http://100.96.1.4:8443`; o `usuario1`, do iPhone (`100.96.1.2`) **em 5G**, abriu a mesma
+URL — e nessa não cabe alegar rede local compartilhada, porque o pacote saiu pela operadora.
+Com a VPN desconectada, quinze minutos depois e no mesmo 5G, a URL falha. O par está em
+`capturas/etapa-3/`.
+
+**Nenhum Access Group foi gasto.** O `Full Mesh` entregou o que a tela prometia, e é por
+isso que a Topology não pode ser alterada daqui em diante. O plano B do Host Connector não
+foi necessário.
 
 **Quem faz:** você conecta dois dispositivos; eu digo exatamente o que rodar.
 
@@ -160,8 +191,26 @@ Isso atribui a causa **ao bind**, e não ao roteador, ao isolamento de clientes 
 
 ---
 
-### Etapa 4 — O ativo mínimo: provar o bind, e nada mais
+### Etapa 4 — O ativo mínimo: provar o bind, e nada mais ✅
 **Pergunta:** um serviço bindado só no IP do túnel fica de fato invisível fora dele?
+
+**Resultado (26/11): sim.** Não foi preciso cair para um servidor mínimo — a própria
+aplicação serviu. Com `PUBLISH_IP=100.96.1.4` o `lsof` mostra `TCP 100.96.1.4:8443 (LISTEN)`
+e a coleta dá loopback `000`, LAN `000`, túnel `200`, com o canário respondendo `200` pelos
+três caminhos no mesmo instante.
+
+**O par de túnel, separado por 24 segundos, é a prova melhor que a etapa pedia.** Variando
+só o bind, com a VPN ligada nas duas coletas:
+
+| `PUBLISH_IP` | loopback | LAN | túnel |
+| --- | --- | --- | --- |
+| `127.0.0.1` | 200 | 000 | **000** |
+| `100.96.1.4` | 000 | 000 | **200** |
+
+A primeira linha é o achado menos óbvio do trabalho: **a máquina estava dentro da VPN e a
+aplicação continuava inalcançável pelo túnel.** Estar conectado não expõe nada; quem decide
+a superfície é o endereço em que o processo escuta. Detalhes em
+`evidencias/isolamento/README.md`.
 
 **Quem faz:** eu escrevo; você confere o resultado.
 
@@ -207,7 +256,13 @@ Conferido por fora, contra a pilha rodando:
 
 **Ressalva honesta:** a validação roda **antes** da autorização. Um aluno com corpo inválido recebe `400` com o nome do campo faltante, e só com corpo válido chega ao `403` — quem não pode escrever ainda mapeia o schema. É pequeno, mas se a banca perguntar sobre menor privilégio, a resposta certa é essa.
 
-**O que falta:** a verificação original desta etapa — a tela de alunos abrindo no navegador do Usuário1, **pelo túnel** e pelo nome interno. Depende das Etapas 1 a 4.
+**O que falta (quase nada).** A tela de **login** já abriu pelo túnel, no Mac mini e no
+iPhone — `capturas/etapa-3/`. Resta entrar de fato e capturar a **tela de alunos** carregada
+no navegador do Usuário1, pelo túnel. São dois minutos.
+
+O acesso **pelo nome interno** continua pendente, e depende de uma decisão que ainda não foi
+tomada: o nome não existe, tudo é por IP. Isso amarra com o DNS Records da WPC e com a
+decisão 3 sobre TLS.
 
 ---
 
@@ -220,8 +275,13 @@ Conferido por fora, contra a pilha rodando:
 
 ---
 
-### Etapa 7 — Shield
+### Etapa 7 — Shield ⬅️ **o gargalo agora**
 **Pergunta:** a filtragem ocorre **apenas** com o túnel ativo?
+
+**Um medo saiu da mesa (26/11).** O painel `See What Changes` lista o que o plano gratuito
+tira — seats, API pública, log streaming, LDAP/SAML, múltiplos métodos de autenticação — e
+**o Cyber Shield não está na lista**. A Etapa 7 sobrevive à queda. Evidência em
+`capturas/etapa-2/08-plano-gratuito-perdas.png`.
 
 **Como se verifica:** o mesmo roteiro de `dig`/`curl` rodado duas vezes, com e sem VPN, mais um domínio de controle que deve continuar funcionando nos dois estados. Antes de qualquer captura: DoH do navegador e Private Relay desligados.
 
@@ -258,15 +318,40 @@ LaTeX com abntex2 (já instalado), diagrama vetorial, os 4 capítulos na numera�
 
 ## Estado
 
+*Atualizado em 26/11/2026, ao fim da sessão que executou as Etapas 2 a 4.*
+
 | Etapa | Situação |
 | --- | --- |
 | 0. Empacotamento em Docker | **concluída** |
 | 1. Reconhecimento do console | **concluída** — Full Mesh, DNS Proxy ligado, WPC `100.96.0.0/11` |
-| 2. Usuários e MFA | **próxima** — roteiro entregue |
-| 3. Device-to-device | aguardando |
-| 4. Ativo mínimo | aguardando |
-| 5. Aplicação de verdade | **concluída em bancada** — falta provar pelo túnel |
-| 6. Provas de isolamento | aguardando |
-| 7. Shield | aguardando |
-| 8. Auditoria | aguardando |
-| 9. Relatório | aguardando |
+| 2. Usuários e MFA | **concluída** — menos a falha de MFA, que é de dezembro |
+| 3. Device-to-device | **concluída** — Full Mesh confirmado por dois caminhos de rede |
+| 4. Ativo mínimo | **concluída** — par de bind com a VPN ativa, com canário e `lsof` |
+| 5. Aplicação de verdade | **quase** — falta a tela de alunos logada, pelo túnel |
+| 6. Provas de isolamento | aguardando — rigor extra: IP público e roteador |
+| 7. Shield | **o gargalo** — nada feito, e é um capítulo inteiro |
+| 8. Auditoria | aguardando — depende da 7 |
+| 9. Relatório | aguardando — nada escrito |
+
+### Contra as sete exigências do enunciado
+
+| # | Exigência | Estado |
+| --- | --- | --- |
+| 1 | 3 usuários com MFA obrigatório | ✅ Cap. 1 completo |
+| 2 | Aplicação como ativo crítico na máquina do Admin | ✅ o Admin hospeda em `100.96.1.4` |
+| 3 | Aceita conexão só pelo IP do túnel | ✅ par de bind + `lsof` |
+| 4 | Sem VPN inacessível; com VPN os dois usuários acessam | ✅ os dois acessaram; a 6 acrescenta rigor |
+| 5 | **Shield: ≥2 categorias + facebook/instagram/tiktok** | ❌ **não começado** |
+| 6 | Logs: conexões, falhas de MFA, eventos do Shield | 🔶 só conexões |
+| 7 | Capa, diagrama, 4 capítulos, reflexão | ❌ não começado |
+
+### A ordem daqui para a frente
+
+1. **Explorar o Shield agora**, mesmo que as capturas definitivas fiquem para depois.
+   Descobrir se o Domain Filtering funciona em **split tunnel** muda o planejamento das
+   últimas duas semanas — e a troca para Full Tunnel, se for necessária, tem que acontecer
+   perto da demonstração, não antes.
+2. **A falha de MFA**, entre 03/12 e 10/12, com a captura na mesma sessão do evento.
+3. **Etapa 8**, que só existe depois que houver eventos do Shield para correlacionar.
+4. **Etapa 9**, o relatório — o maior bloco de trabalho restante, e o único que não depende
+   de mais nenhuma descoberta técnica.
