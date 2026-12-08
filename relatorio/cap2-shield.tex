@@ -79,6 +79,7 @@ graves sem o custo operacional do excesso de bloqueio.
 \end{figure}
 
 \section{O mecanismo: sumidouro, não negação}
+\label{sec:sumidouro}
 
 Convém registrar como o bloqueio é implementado, porque isso condiciona o modo
 de verificá-lo. O CloudConnexa \textbf{não responde \texttt{NXDOMAIN}} para um
@@ -162,58 +163,71 @@ resolvedor \texttt{100.96.1.1} devolvia os endereços reais para os seis domíni
 A comparação entre essa linha de base e a tabela acima isola a variável de forma
 ainda mais estrita: mesmo resolvedor, mesmo túnel, apenas a política mudou.
 
-\subsection{A natureza desta evidência, e o que falta}
-\label{sec:faltacapturas}
+\subsection{A mesma verificação, vista no navegador}
+\label{sec:capturasnav}
 
-A validação apresentada é \textbf{instrumentada}, não visual. Ela consiste em
-medições reproduzíveis com \texttt{dig} e \texttt{curl}, gravadas em arquivo com
-data, hora e fuso, disponíveis em \texttt{evidencias/shield/}. Qualquer leitor
-com acesso ao ambiente pode repetir os comandos e confrontar os resultados.
+As medições acima são instrumentadas e reproduzíveis, mas o enunciado pede
+também a demonstração visual. As capturas a seguir foram tomadas na mesma
+máquina e no mesmo navegador, com limpeza do cache de resolução antes de cada
+fase.
 
-Essa forma de evidência tem vantagens sobre a captura de tela --- é
-reproduzível, registra o horário de cada medição e não depende de interpretação
-visual --- e uma desvantagem relevante para este trabalho: \textbf{o enunciado
-pede capturas de tela da navegação filtrada}, e elas não foram coletadas.
-
-Para fechar esse ponto, faltam quatro capturas, todas da janela completa do
-navegador com a barra de endereço visível:
-
-\begin{table}[H]
+\begin{figure}[H]
 \centering
-\caption{Capturas de navegação ainda a coletar}
-\label{tab:faltacapturas}
-\footnotesize
-\begin{tabular}{p{2.7cm}p{2.2cm}p{7.6cm}}
-\toprule
-\textbf{Domínio} & \textbf{Túnel} & \textbf{O que precisa aparecer na tela} \\
-\midrule
-\texttt{tiktok.com} & ativo &
-a página não carregando, com a barra de endereço legível e o indicador de VPN
-visível na mesma imagem ou em captura imediatamente adjacente \\
-\addlinespace
-\texttt{tiktok.com} & desconectado &
-o mesmo endereço carregando normalmente, com o cliente VPN em
-\texttt{DISCONNECTED} \\
-\addlinespace
-\texttt{x.com} & ativo &
-idem ao primeiro caso, para demonstrar bloqueio por categoria e não por lista \\
-\addlinespace
-\texttt{upf.br} & ativo &
-o domínio de controle carregando normalmente \textbf{com a VPN ligada}, na
-mesma sessão de navegação dos anteriores \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{minipage}{0.48\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-7/03-tiktok-com-vpn.png}
+	\\[2pt]\scriptsize \textbf{com} o túnel ativo
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-7/06-tiktok-sem-vpn.png}
+	\\[2pt]\scriptsize \textbf{sem} o túnel
+\end{minipage}
+\caption{O mesmo domínio, no mesmo navegador, com a política inalterada no
+console. À esquerda a conexão é recusada; à direita o site carrega
+normalmente.}
+\label{fig:navtiktok}
+\end{figure}
 
-Três observações sobre a escolha dos domínios. \texttt{tiktok.com} e
-\texttt{x.com} são os alvos adequados porque não publicam registro
-\texttt{AAAA} e, portanto, estão integralmente bloqueados --- ao contrário de
-\texttt{facebook.com}, que a Seção~\ref{sec:ipv6} mostra ser alcançável por
-IPv6 e cuja captura, por isso, exibiria o oposto do que se pretende
-demonstrar. O domínio de controle precisa aparecer \emph{com a VPN ligada}, pois
-é ele que separa filtragem seletiva de indisponibilidade geral. E as capturas
-devem ser tomadas após limpeza do cache de resolução, pelo motivo exposto na
-Seção~3.
+O código de erro da captura à esquerda merece atenção:
+\textbf{\texttt{ERR\_CONNECTION\_REFUSED}}, e não \texttt{ERR\_NAME\_NOT\_RESOLVED}
+nem \texttt{ERR\_INTERNET\_DISCONNECTED}. A distinção confirma o mecanismo
+descrito na Seção~\ref{sec:sumidouro}: o nome \emph{resolveu}, para o endereço
+de sumidouro, e foi a conexão TCP que foi ativamente recusada. Um bloqueio por
+\texttt{NXDOMAIN} produziria mensagem diferente, e uma queda de rede produziria
+outra ainda.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-7/04-x-com-vpn.png}
+	\\[2pt]\scriptsize bloqueado pela \textbf{categoria}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-7/05-upf-controle-com-vpn.png}
+	\\[2pt]\scriptsize controle, \textbf{com} o túnel ativo
+\end{minipage}
+\caption{À esquerda, \texttt{x.com}: recusado embora \emph{não} conste da lista
+de bloqueio --- a regra que atua é a categoria \emph{Social Networks}. À
+direita, o domínio de controle \texttt{upf.br} carregando com o túnel ativo, na
+mesma sessão.}
+\label{fig:navcontrole}
+\end{figure}
+
+A captura do controle é a que impede a leitura mais simples e mais errada ---
+``a rede estava fora do ar''. Ela foi tomada com o túnel ligado, entre as duas
+capturas de domínio bloqueado, e mostra navegação normal.
+
+Duas notas de rigor. A captura sem túnel foi tomada em
+\texttt{tiktok.com/explore}, e não na raiz: o caminho difere, mas a regra opera
+sobre o \emph{domínio}, na camada de DNS, de modo que o caminho é irrelevante
+para o que se demonstra. A escolha se deveu a conteúdo de terceiros exibido na
+página inicial no momento da coleta. E \texttt{facebook.com} foi deliberadamente
+evitado nas capturas: a Seção~\ref{sec:ipv6} mostra que ele permanece alcançável
+por IPv6, de modo que sua imagem exibiria o oposto do que o restante da
+evidência demonstra.
 
 \section{Uma limitação encontrada: a filtragem alcança apenas IPv4}
 \label{sec:ipv6}

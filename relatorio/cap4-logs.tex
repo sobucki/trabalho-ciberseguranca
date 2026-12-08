@@ -10,11 +10,10 @@ de três naturezas, e o estado de coleta de cada uma difere:
 	      Seção~\ref{sec:conexoes};
 	\item \textbf{Eventos do Shield} --- coletados e apresentados na
 	      Seção~\ref{sec:eventosshield};
-	\item \textbf{Falhas de MFA} --- \textbf{não coletadas}. O que se apresenta
-	      na Seção~\ref{sec:falhas} é o vocabulário de eventos de falha
-	      disponível na plataforma, obtido por inspeção do filtro, e não o
-	      registro de uma tentativa real rejeitada. A distinção é relevante e
-	      está detalhada naquela seção.
+	\item \textbf{Falhas de MFA} --- coletadas na Seção~\ref{sec:falhas}, com a
+	      causa da recusa conhecida de antemão. Isso permitiu confrontar o que o
+	      registro informa contra um fato previamente verificado, e não apenas
+	      descrever o que o registro traz.
 \end{itemize}
 
 \section{As fontes de registro}
@@ -116,22 +115,35 @@ quanto tempo uma conexão dura antes de cair, não quando a credencial expira.
 \section{Falhas de autenticação}
 \label{sec:falhas}
 
-\subsection{O que foi observado, e o que não foi}
+\subsection{A tentativa provocada}
 
-Esta seção exige uma delimitação prévia, porque o que ela apresenta é de
-natureza diferente do restante do capítulo.
+Para verificar o que o registro informa diante de uma falha de segundo fator,
+foi provocada uma tentativa deliberada no User Portal, em janela anônima: o
+usuário \texttt{usuario1}, com \textbf{senha correta} e \textbf{código TOTP
+incorreto}.
 
-\textbf{Não foi gerada nem capturada, neste ambiente, uma tentativa de
-autenticação rejeitada por código TOTP incorreto.} O que se apresenta a seguir
-é o \emph{vocabulário de eventos} que a plataforma disponibiliza --- obtido por
-inspeção do filtro \texttt{Operation Type}, que é uma tela de configuração e não
-um registro de ocorrência.
+O desenho do teste importa. Ao fornecer a senha correta, a tentativa
+\emph{atravessa} a verificação de senha e é rejeitada especificamente no
+segundo fator --- o que elimina a ambiguidade sobre qual etapa falhou.
 
-A distinção não é formalidade. Uma tela de filtro informa quais tipos de evento
-a plataforma \emph{é capaz} de emitir; apenas um evento real informa o que ela
-\emph{de fato} registrou diante de uma falha concreta, e o que escreveu no campo
-de detalhes. As conclusões abaixo são, portanto, inferências a partir do
-vocabulário disponível, e estão assinaladas como tais.
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.48\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-2/10-falha-mfa-desafio.png}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-2/10b-falha-mfa-recusa.png}
+\end{minipage}
+\caption{À esquerda, o desafio de segundo fator --- a senha já havia sido
+aceita. À direita, a recusa: \emph{``Wrong verification code''}. A causa da
+falha é, portanto, conhecida e verificada.}
+\label{fig:falhacliente}
+\end{figure}
+
+Com a causa estabelecida de forma independente, torna-se possível avaliar o
+registro contra um fato conhecido, em vez de apenas descrevê-lo.
 
 \subsection{O vocabulário de falhas}
 
@@ -158,26 +170,54 @@ Buscando por ``2FA'' no mesmo vocabulário, o único resultado é
 fator, não uma falha. Não há tipo de evento dedicado a código de segundo fator
 incorreto.
 
-\subsection{A inferência, e seu limite}
+\subsection{O que o registro mostra}
 
-Da ausência de um tipo dedicado \textbf{infere-se} que uma senha incorreta e um
-segundo fator incorreto produzem o mesmo tipo de evento ---
-\texttt{Client Login Failure} ou \texttt{User Portal Login Failure}, conforme a
-porta utilizada.
+A tentativa \textbf{foi registrada}. A Figura~\ref{fig:falhalog} mostra o evento
+correspondente, no topo do Audit Log:
 
-A inferência tem um limite claro, e convém declará-lo: ela diz respeito ao
-\emph{tipo} do evento, não ao seu conteúdo. O Audit Log possui um campo de
-detalhes (\emph{Change Details}), e não se pode afirmar, sem um evento real, se
-esse campo discrimina ou não a causa da rejeição. \textbf{Apenas a coleta de uma
-falha efetiva resolveria a questão}, e ela não foi realizada.
+\begin{table}[H]
+\centering
+\caption{Campos do evento registrado para a falha provocada}
+\label{tab:evfalha}
+\footnotesize
+\begin{tabular}{p{4.0cm}p{8.6cm}}
+\toprule
+\textbf{Date \& Time} & 7:15:07 PM UTC, \emph{Today} \\
+\textbf{Initiated By} & \texttt{usuario1} (User) \\
+\textbf{Public IP / Client Agent} & \texttt{2804:1354:81d9:8900:b0f8:207…} \textbullet\ Mozilla/5.0 (Macintosh) \\
+\textbf{Event Details} & \texttt{User Portal Login Failure} \\
+ & Username: \texttt{usuario1} \\
+ & Primary Group Name: \texttt{Default} \\
+ & Request ID: \texttt{uW45m2cy5pc2gCfxPS…} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Se a inferência se confirmar, a consequência para detecção é relevante: um
-alerta construído sobre esses eventos identifica \emph{tentativa de acesso
-malsucedida}, mas não separa o usuário que esqueceu a senha do atacante que já
-possui a senha e está tentando contornar o segundo fator --- cenários com
-urgências bastante diferentes. Se a inferência não se confirmar, e o campo de
-detalhes discriminar a causa, a limitação deixa de existir. O trabalho não
-dispõe de evidência para decidir entre as duas hipóteses.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\textwidth]{etapa-2/10c-falha-mfa-audit-log.png}
+\caption{O evento \texttt{User Portal Login Failure} registrado às 19h15min07s
+UTC para \texttt{usuario1}. Nos campos exibidos não há indicação da causa da
+rejeição.}
+\label{fig:falhalog}
+\end{figure}
+
+\textbf{A questão que a seção anterior deixava em aberto está respondida.} Sabe-se,
+por verificação independente, que a causa da rejeição foi um código de segundo
+fator incorreto. O registro traz usuário, grupo, endereço de origem, agente e
+identificador de requisição --- e \textbf{nenhum campo que indique a causa}. O
+tipo do evento, \texttt{User Portal Login Failure}, é o mesmo que uma senha
+incorreta produziria.
+
+A consequência para detecção é concreta: um alerta construído sobre esses
+eventos identifica \emph{tentativa de acesso malsucedida}, mas não separa o
+usuário que errou a senha do atacante que já a possui e está tentando contornar
+o segundo fator. São cenários com urgências bastante diferentes, e o registro os
+torna indistinguíveis.
+
+Vale notar o que \emph{está} ali: o endereço de origem e o identificador de
+requisição permitem correlacionar a tentativa com outras ocorrências da mesma
+sessão. A limitação é sobre a \emph{causa}, não sobre a rastreabilidade.
 
 \section{Consulta ao registro de ativação do MFA}
 \label{sec:auditconfig}
@@ -229,6 +269,22 @@ cobertas. Entre elas constam, nomeadamente, \texttt{Settings} e as políticas do
 Cyber Shield. A documentação \textbf{não} detalha quais subitens de
 \texttt{Settings} são abrangidos, e não menciona \texttt{User Authentication}
 pelo nome.
+
+\subsection{E outras alterações de política aparecem}
+
+A Figura~\ref{fig:falhalog}, coletada para outro fim, traz um dado que pesa
+sobre esta questão. Abaixo do evento de falha, aparecem duas ocorrências de
+\texttt{Updated Cyber Shield Policy}, registradas em nome do Owner, com o nome
+da política alterada e a indicação \texttt{Block List Domains: 2 changes}.
+
+Ou seja: \textbf{a plataforma registra alterações de política de segurança}, e
+as registra com detalhe suficiente para saber o que mudou. A ausência observada
+não decorre de o Audit Log ignorar políticas em geral --- as do Cyber Shield
+estão lá, feitas no mesmo dia e pelo mesmo administrador.
+
+Isso torna a ausência mais específica, e não menos: o que não foi localizado foi
+o registro de uma alteração em \texttt{Settings → User Authentication}, não o
+registro de alterações de política.
 
 A documentação, portanto, não permite prever se a alteração realizada deveria
 aparecer sob o filtro utilizado. O que se tem é uma consulta que não localizou o
@@ -302,14 +358,18 @@ observado (tela de filtro) &
 Figura~\ref{fig:tiposfalha} \\
 \addlinespace
 Registro de uma falha de MFA real &
-\textbf{não coletado} &
---- \\
+observado, com a causa conhecida &
+Figuras~\ref{fig:falhacliente} e \ref{fig:falhalog} \\
 \addlinespace
 Discriminação entre senha e TOTP na falha &
-\textbf{indeterminado} &
-inferência do vocabulário \\
+\textbf{não ocorre} &
+Tabela~\ref{tab:evfalha} \\
 \addlinespace
-Rastro da alteração de política &
+Registro de alterações do Cyber Shield &
+observado &
+Figura~\ref{fig:falhalog} \\
+\addlinespace
+Rastro da alteração em \texttt{User Authentication} &
 \textbf{não localizado} na consulta realizada &
 Tabela~\ref{tab:consulta} \\
 \addlinespace
@@ -320,30 +380,21 @@ páginas de preço, sem confirmação \\
 \end{tabular}
 \end{table}
 
-Quatro das sete linhas não são conclusões, mas delimitações. Preferiu-se
+Das sete linhas, cinco são observações e duas são delimitações. Preferiu-se
 registrá-las assim a apresentar apenas os itens favoráveis: um relatório que
 exibisse somente as capturas bem-sucedidas sugeriria uma capacidade de auditoria
 que este trabalho não verificou --- e essa, mais do que a lacuna em si, seria a
 falha grave.
 
-\section{O que falta coletar}
+\section{O que permanece em aberto}
 \label{sec:faltacoletar}
 
-Duas coletas encerrariam as indeterminações acima, e ambas são de execução
-rápida:
+Uma única questão não foi resolvida: \textbf{se a alteração em
+\texttt{Settings → User Authentication} produziu evento sob algum outro tipo de
+entidade}. Resolvê-la exigiria uma varredura dos tipos de entidade no período da
+alteração, ou a repetição controlada da mudança com acompanhamento do log.
 
-\begin{enumerate}[leftmargin=*]
-	\item \textbf{Uma tentativa de autenticação rejeitada por segundo fator.}
-	      Entrar no User Portal como \texttt{usuario1} com a senha correta e um
-	      código TOTP incorreto. A captura precisa mostrar a tela de recusa no
-	      cliente \emph{e}, em seguida, a linha correspondente no Audit Log, com
-	      usuário, data e hora com fuso, tipo de operação e o conteúdo do campo
-	      de detalhes --- é esse campo que decide se a causa é ou não
-	      discriminada. \textbf{Se a consulta ao log não retornar evento algum
-	      para aquele usuário e horário, esse também é um resultado a
-	      documentar}, e de valor equivalente: significaria que uma tentativa
-	      rejeitada não deixa rastro, o que é mais grave do que deixar um rastro
-	      sem a causa.
-	\item \textbf{Uma varredura dos tipos de entidade no período da alteração de
-	      política}, para determinar se o evento existe sob outro rótulo.
-\end{enumerate}
+A pergunta perdeu peso depois da observação da Seção~\ref{sec:auditconfig}: as
+alterações do Cyber Shield \emph{são} registradas, de modo que a plataforma não
+ignora políticas de segurança como classe. O que resta é um caso específico, e
+não uma propriedade geral do registro.
