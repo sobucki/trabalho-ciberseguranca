@@ -2,9 +2,20 @@
 \label{cap:logs}
 
 Este capítulo reúne os registros produzidos pelo ambiente e --- tão importante
-quanto --- declara o que a plataforma \emph{não} registra. O enunciado pede
-evidência de conexões, falhas de MFA e eventos do Shield; as três estão
-disponíveis, mas com limitações que convém expor em vez de contornar.
+quanto --- delimita o que foi efetivamente observado. O enunciado pede evidência
+de três naturezas, e o estado de coleta de cada uma difere:
+
+\begin{itemize}[leftmargin=*]
+	\item \textbf{Conexões} --- coletadas e apresentadas na
+	      Seção~\ref{sec:conexoes};
+	\item \textbf{Eventos do Shield} --- coletados e apresentados na
+	      Seção~\ref{sec:eventosshield};
+	\item \textbf{Falhas de MFA} --- \textbf{não coletadas}. O que se apresenta
+	      na Seção~\ref{sec:falhas} é o vocabulário de eventos de falha
+	      disponível na plataforma, obtido por inspeção do filtro, e não o
+	      registro de uma tentativa real rejeitada. A distinção é relevante e
+	      está detalhada naquela seção.
+\end{itemize}
 
 \section{As fontes de registro}
 
@@ -21,11 +32,11 @@ O ambiente produz registro em três lugares distintos:
 \midrule
 \texttt{API \& Logs → Audit Log} &
 alterações de entidades, logins e falhas de login &
-7 dias (plano gratuito) \\
+não documentada \\
 \addlinespace
 \texttt{Shield → Metrics} &
 eventos de domínio e de tráfego, monitorados e bloqueados &
-7 dias \\
+não documentada \\
 \addlinespace
 A própria aplicação &
 autenticação, autorização e limitação de tentativas &
@@ -34,11 +45,22 @@ local, sem expurgo \\
 \end{tabular}
 \end{table}
 
-A retenção de sete dias do plano gratuito é restrição relevante: condiciona o
-momento de gerar os eventos que se deseja evidenciar, que precisam ser
-capturados dentro da janela de entrega.
+\textbf{Sobre a retenção.} As páginas de preço do produto indicam sete dias de
+retenção de logs no plano gratuito, mas esse valor \textbf{não foi confirmado
+neste ambiente} e não consta da documentação do Audit Log. O que a interface
+oferece é uma janela de \emph{consulta} --- de ``Today'' a ``Last 90 days'' ---
+que não deve ser confundida com período de retenção. A distinção importa porque
+o planejamento da coleta foi feito sob a hipótese dos sete dias, e essa
+hipótese permanece não verificada.
+
+A documentação oficial descreve o Audit Log como o registro de
+\emph{``modifications to CloudConnexa configurations''}, abrangendo alterações
+feitas pelo portal de administração, pela API e pelo portal do usuário. A lista
+de entidades cobertas inclui, explicitamente, \texttt{Settings} e as políticas
+do Cyber Shield. Esse ponto será retomado na Seção~\ref{sec:auditconfig}.
 
 \section{Conexões}
+\label{sec:conexoes}
 
 O \texttt{Audit Log} registra o ciclo completo de ingresso de um usuário, com
 precisão de segundos. A sequência de \texttt{usuario1}, reproduzida abaixo, é
@@ -92,10 +114,29 @@ O console não exibe esse prazo em lugar algum. O \texttt{Connection Timeout} de
 quanto tempo uma conexão dura antes de cair, não quando a credencial expira.
 
 \section{Falhas de autenticação}
+\label{sec:falhas}
 
-O vocabulário de eventos do \texttt{Audit Log} pode ser inspecionado pelo filtro
-\texttt{Operation Type}, sem necessidade de provocar falhas. Existem exatamente
-três tipos de falha, e a classificação é \textbf{por porta de entrada}:
+\subsection{O que foi observado, e o que não foi}
+
+Esta seção exige uma delimitação prévia, porque o que ela apresenta é de
+natureza diferente do restante do capítulo.
+
+\textbf{Não foi gerada nem capturada, neste ambiente, uma tentativa de
+autenticação rejeitada por código TOTP incorreto.} O que se apresenta a seguir
+é o \emph{vocabulário de eventos} que a plataforma disponibiliza --- obtido por
+inspeção do filtro \texttt{Operation Type}, que é uma tela de configuração e não
+um registro de ocorrência.
+
+A distinção não é formalidade. Uma tela de filtro informa quais tipos de evento
+a plataforma \emph{é capaz} de emitir; apenas um evento real informa o que ela
+\emph{de fato} registrou diante de uma falha concreta, e o que escreveu no campo
+de detalhes. As conclusões abaixo são, portanto, inferências a partir do
+vocabulário disponível, e estão assinaladas como tais.
+
+\subsection{O vocabulário de falhas}
+
+Inspecionando o filtro \texttt{Operation Type}, existem exatamente três tipos de
+falha, e a classificação é \textbf{por porta de entrada}:
 
 \begin{itemize}[leftmargin=*]
 	\item \texttt{Admin Portal Login Failure}
@@ -106,41 +147,71 @@ três tipos de falha, e a classificação é \textbf{por porta de entrada}:
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{etapa-2/05-audit-log-tipos-falha.png}
-\caption{Os três tipos de falha disponíveis no filtro de operações. Nenhum deles
-menciona MFA, 2FA ou TOTP.}
+\caption{Os três tipos de falha oferecidos pelo filtro de operações do Audit
+Log. Trata-se da tela de filtro, não de eventos registrados. Nenhum dos três
+tipos menciona MFA, 2FA ou TOTP.}
 \label{fig:tiposfalha}
 \end{figure}
 
-% ---------------------------------------------------------------
-% ENCAIXE: a captura da falha de MFA gerada em 08/12 entra aqui,
-% junto com a linha correspondente do Audit Log.
-% ---------------------------------------------------------------
-
-\subsection{Primeira limitação: a causa da falha não é registrada}
-
-Buscando por ``2FA'' no vocabulário de operações, o único resultado é
+Buscando por ``2FA'' no mesmo vocabulário, o único resultado é
 \texttt{Configured 2FA With Authenticator App} --- que é a \emph{inscrição} do
-fator, não uma falha. Não existe tipo de evento específico para código TOTP
+fator, não uma falha. Não há tipo de evento dedicado a código de segundo fator
 incorreto.
 
-A consequência é direta e deve ser declarada: \textbf{o registro não distingue
-uma senha incorreta de um segundo fator incorreto}. Ambos produzem o mesmo
+\subsection{A inferência, e seu limite}
+
+Da ausência de um tipo dedicado \textbf{infere-se} que uma senha incorreta e um
+segundo fator incorreto produzem o mesmo tipo de evento ---
 \texttt{Client Login Failure} ou \texttt{User Portal Login Failure}, conforme a
-porta de entrada utilizada.
+porta utilizada.
 
-Para fins de detecção, isso significa que um alerta construído sobre esses
-eventos consegue identificar \emph{tentativa de acesso malsucedida}, mas não
-consegue distinguir um usuário que esqueceu a senha de um atacante que possui a
-senha e está tentando contornar o segundo fator --- cenários com urgências
-bastante diferentes.
+A inferência tem um limite claro, e convém declará-lo: ela diz respeito ao
+\emph{tipo} do evento, não ao seu conteúdo. O Audit Log possui um campo de
+detalhes (\emph{Change Details}), e não se pode afirmar, sem um evento real, se
+esse campo discrimina ou não a causa da rejeição. \textbf{Apenas a coleta de uma
+falha efetiva resolveria a questão}, e ela não foi realizada.
 
-\subsection{Segunda limitação: alterações de configuração não são auditadas}
+Se a inferência se confirmar, a consequência para detecção é relevante: um
+alerta construído sobre esses eventos identifica \emph{tentativa de acesso
+malsucedida}, mas não separa o usuário que esqueceu a senha do atacante que já
+possui a senha e está tentando contornar o segundo fator --- cenários com
+urgências bastante diferentes. Se a inferência não se confirmar, e o campo de
+detalhes discriminar a causa, a limitação deixa de existir. O trabalho não
+dispõe de evidência para decidir entre as duas hipóteses.
 
-A ativação do \texttt{Two-Factor Authentication}, documentada no
-Capítulo~\ref{cap:mfa}, \textbf{não gerou nenhum evento}. Filtrando o
-\texttt{Audit Log} por \texttt{Entity Type = Settings Configuration} no período,
-o resultado é ``Nothing found''. Tampouco existe tipo de entidade cujo nome
-contenha ``auth''.
+\section{Consulta ao registro de ativação do MFA}
+\label{sec:auditconfig}
+
+\subsection{A consulta realizada}
+
+Para verificar se a alteração de política de segurança deixava rastro, foi
+consultado o Audit Log após a ativação do \texttt{Two-Factor Authentication}
+descrita no Capítulo~\ref{cap:mfa}. Os parâmetros da consulta:
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros da consulta ao Audit Log}
+\label{tab:consulta}
+\footnotesize
+\begin{tabular}{p{3.6cm}p{9.0cm}}
+\toprule
+\textbf{Ação realizada} & ativação do \texttt{Two-Factor Authentication} em
+\texttt{Settings → User Authentication}, em 26/11/2026, por volta de 23h26 UTC \\
+\addlinespace
+\textbf{Filtro aplicado} & \texttt{Entity Type = Settings Configuration} \\
+\addlinespace
+\textbf{Janela consultada} & 20/11/2026, 00h00 --- 26/11/2026, 23h33 UTC
+(predefinição \emph{Last 7 days}), que contém o horário da ação \\
+\addlinespace
+\textbf{Resultado} & ``Nothing found'' \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{A afirmação que a evidência sustenta é esta, e apenas esta:} após a
+ativação do MFA, não foi localizado um evento correspondente na janela
+consultada com o filtro \texttt{Settings Configuration}. Registrou-se também que
+nenhum tipo de entidade disponível no filtro contém a palavra ``auth''.
 
 \begin{figure}[H]
 \centering
@@ -150,17 +221,48 @@ autenticação tenha sido alterada no período consultado.}
 \label{fig:semsettings}
 \end{figure}
 
-O \texttt{Audit Log} cobre operações sobre entidades --- usuários, dispositivos,
-grupos --- e eventos de autenticação, mas \textbf{não registra a alteração das
-políticas de segurança}. Em termos práticos: é possível desativar o segundo
-fator de toda a organização sem deixar rastro no registro de auditoria.
+\subsection{O que a documentação afirma}
 
-Para um ambiente real, essa seria a lacuna mais séria encontrada neste trabalho.
-Ela quebra a propriedade que torna um log de auditoria útil em investigação ---
-a de que mudanças no próprio controle sejam tão rastreáveis quanto o uso do
-controle.
+A documentação oficial do produto descreve o Audit Log como o registro de
+\emph{``modifications to CloudConnexa configurations''} e enumera as entidades
+cobertas. Entre elas constam, nomeadamente, \texttt{Settings} e as políticas do
+Cyber Shield. A documentação \textbf{não} detalha quais subitens de
+\texttt{Settings} são abrangidos, e não menciona \texttt{User Authentication}
+pelo nome.
+
+A documentação, portanto, não permite prever se a alteração realizada deveria
+aparecer sob o filtro utilizado. O que se tem é uma consulta que não localizou o
+evento --- e esse resultado admite ao menos três explicações, nenhuma das quais
+este trabalho pode confirmar:
+
+\begin{enumerate}[leftmargin=*]
+	\item o evento foi registrado sob um tipo de entidade diferente de
+	      \texttt{Settings Configuration}, e a consulta não o alcançou;
+	\item o subitem \texttt{User Authentication} não está entre os abrangidos
+	      pelo item genérico \texttt{Settings};
+	\item o evento não foi registrado.
+\end{enumerate}
+
+Distinguir entre elas exigiria uma varredura exaustiva dos tipos de entidade no
+período, ou a repetição controlada da alteração com acompanhamento do log ---
+procedimentos que não foram executados.
+
+\subsection{Por que a questão importa}
+
+Independentemente de qual explicação seja a correta, a dificuldade de localizar
+o rastro de uma alteração de política merece registro. Um log de auditoria é
+útil em investigação na medida em que mudanças no próprio mecanismo de controle
+sejam tão rastreáveis quanto o uso do controle. Se o administrador que procura
+essa informação não a encontra no lugar previsível --- com o filtro cujo nome
+corresponde à tela alterada ---, a propriedade se degrada na prática, ainda que
+o evento exista em outro lugar.
+
+Para um ambiente em produção, o encaminhamento adequado seria abrir chamado de
+esclarecimento junto ao fornecedor antes de concluir qualquer coisa sobre a
+cobertura do registro.
 
 \section{Eventos do Shield}
+\label{sec:eventosshield}
 
 Os bloqueios produzidos pelas políticas do Capítulo~\ref{cap:shield} são
 registrados em \texttt{Shield → Metrics}, discriminados por regra, com
@@ -176,31 +278,72 @@ Esse detalhamento resolve uma ambiguidade que a resposta DNS não resolve. Como
 observar apenas o endereço devolvido não permite saber qual regra atuou. O
 registro permite.
 
-\section{Síntese das limitações}
+\section{Síntese: o que foi observado e o que permanece em aberto}
 
 \begin{table}[H]
 \centering
-\caption{O que a plataforma registra e o que não registra}
+\caption{Estado de verificação de cada item deste capítulo}
 \label{tab:limitacoes}
 \footnotesize
-\begin{tabular}{p{6.0cm}p{6.6cm}}
+\begin{tabular}{p{4.3cm}p{4.2cm}p{4.3cm}}
 \toprule
-\textbf{Registrado} & \textbf{Não registrado} \\
+\textbf{Item} & \textbf{Estado} & \textbf{Base} \\
 \midrule
-Ingresso e saída de usuários, com IP e agente &
-A causa de uma falha de autenticação \\
-\addlinespace
-Criação, alteração e remoção de entidades &
-Alterações nas políticas de segurança \\
+Registro de conexões, com IP e agente &
+observado &
+Figura~\ref{fig:auditusuario1} \\
 \addlinespace
 Bloqueios do Shield, discriminados por regra &
+observado &
+Figura~\ref{fig:shield-eventos} \\
+\addlinespace
+Vocabulário de eventos de falha &
+observado (tela de filtro) &
+Figura~\ref{fig:tiposfalha} \\
+\addlinespace
+Registro de uma falha de MFA real &
+\textbf{não coletado} &
 --- \\
+\addlinespace
+Discriminação entre senha e TOTP na falha &
+\textbf{indeterminado} &
+inferência do vocabulário \\
+\addlinespace
+Rastro da alteração de política &
+\textbf{não localizado} na consulta realizada &
+Tabela~\ref{tab:consulta} \\
+\addlinespace
+Período de retenção &
+\textbf{não verificado} &
+páginas de preço, sem confirmação \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Nenhuma dessas lacunas impede o funcionamento do ambiente, mas as duas primeiras
-restringem o que se pode afirmar a partir dos registros. Um relatório que
-apresentasse apenas as capturas favoráveis sugeriria uma capacidade de auditoria
-que a plataforma não possui --- e essa, não a ausência em si, seria a falha
-grave.
+Quatro das sete linhas não são conclusões, mas delimitações. Preferiu-se
+registrá-las assim a apresentar apenas os itens favoráveis: um relatório que
+exibisse somente as capturas bem-sucedidas sugeriria uma capacidade de auditoria
+que este trabalho não verificou --- e essa, mais do que a lacuna em si, seria a
+falha grave.
+
+\section{O que falta coletar}
+\label{sec:faltacoletar}
+
+Duas coletas encerrariam as indeterminações acima, e ambas são de execução
+rápida:
+
+\begin{enumerate}[leftmargin=*]
+	\item \textbf{Uma tentativa de autenticação rejeitada por segundo fator.}
+	      Entrar no User Portal como \texttt{usuario1} com a senha correta e um
+	      código TOTP incorreto. A captura precisa mostrar a tela de recusa no
+	      cliente \emph{e}, em seguida, a linha correspondente no Audit Log, com
+	      usuário, data e hora com fuso, tipo de operação e o conteúdo do campo
+	      de detalhes --- é esse campo que decide se a causa é ou não
+	      discriminada. \textbf{Se a consulta ao log não retornar evento algum
+	      para aquele usuário e horário, esse também é um resultado a
+	      documentar}, e de valor equivalente: significaria que uma tentativa
+	      rejeitada não deixa rastro, o que é mais grave do que deixar um rastro
+	      sem a causa.
+	\item \textbf{Uma varredura dos tipos de entidade no período da alteração de
+	      política}, para determinar se o evento existe sob outro rótulo.
+\end{enumerate}

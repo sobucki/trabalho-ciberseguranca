@@ -98,8 +98,8 @@ ao console.
 \addcontentsline{toc}{section}{Onde a profundidade é mais rasa do que parece}
 
 Um relatório que apresentasse apenas os controles funcionando descreveria um
-ambiente que não existe. Três lacunas documentadas merecem retomada aqui, porque
-cada uma ensina algo sobre a natureza das camadas.
+ambiente que não existe. Duas limitações verificadas e uma questão em aberto
+merecem retomada aqui, porque cada uma ensina algo sobre a natureza das camadas.
 
 \textbf{A filtragem não alcança o que não atravessa o túnel.} Conforme a
 Seção~\ref{sec:ipv6}, a WPC está configurada como \texttt{IPv4 Only}. O tráfego
@@ -125,14 +125,25 @@ interno da WPC. O \texttt{Domain Filtering} alcança a navegação comum por out
 razão --- opera no nome, antes da decisão de rota. Dois controles do mesmo
 produto, com escopos diferentes, porque atuam em camadas diferentes da pilha.
 
-\textbf{A alteração das políticas não é auditada.} Conforme o
-Capítulo~\ref{cap:logs}, desativar o segundo fator de toda a organização não
-produz evento algum no registro de auditoria. Esta é a lacuna mais séria, e é
-de natureza distinta das outras duas: as primeiras limitam o alcance de um
-controle; esta limita a capacidade de \emph{saber} se os controles foram
-alterados. Um registro de auditoria que não cobre mudanças no próprio
-mecanismo de controle deixa de ser confiável para investigação --- exatamente
-quando mais seria necessário.
+\textbf{O rastro de uma alteração de política não foi localizado.} Conforme a
+Seção~\ref{sec:auditconfig}, após a ativação do MFA não foi encontrado evento
+correspondente na janela consultada com o filtro \texttt{Settings
+Configuration}, embora a documentação do produto liste \texttt{Settings} entre
+as entidades cobertas pelo Audit Log. A questão não foi esclarecida: o evento
+pode existir sob outro rótulo, o subitem pode não estar abrangido, ou o registro
+pode não ter ocorrido.
+
+Esta terceira observação é de natureza distinta das duas anteriores, e não
+apenas porque permanece em aberto. As primeiras limitam o alcance de um
+controle; esta diz respeito à capacidade de \emph{saber} se os controles foram
+alterados --- uma propriedade de segunda ordem, que sustenta todas as outras.
+
+E há uma lição independente de qual explicação venha a se confirmar. Se um
+administrador procura o rastro de uma mudança no lugar previsível, com o filtro
+cujo nome corresponde à tela alterada, e não o encontra, a propriedade se
+degrada na prática mesmo que o registro exista em outro lugar. Auditoria que
+não é localizável no momento da investigação cumpre a formalidade sem cumprir a
+função.
 
 \section*{Síntese}
 \addcontentsline{toc}{section}{Síntese}

@@ -144,8 +144,11 @@ Três leituras:
 
 \begin{enumerate}[leftmargin=*]
 	\item \textbf{Com o túnel}, os cinco domínios sob regra resolvem para a faixa
-	      de sumidouro e não respondem. O controle resolve para seu endereço real
-	      e responde.
+	      de sumidouro e não respondem \textbf{nos testes por IPv4}. O controle
+	      resolve para seu endereço real e responde. A ressalva de família de
+	      endereços não é acessória: \texttt{facebook.com} e
+	      \texttt{instagram.com} \textbf{responderam por IPv6 mesmo com a VPN
+	      ativa}, conforme a Seção~\ref{sec:ipv6}.
 	\item \textbf{Sem o túnel}, nenhum endereço de sumidouro aparece. Os seis
 	      domínios resolvem real e respondem --- inclusive os três da lista de
 	      bloqueio.
@@ -158,6 +161,59 @@ Antes de habilitar a política, uma coleta de linha de base registrou que o mesm
 resolvedor \texttt{100.96.1.1} devolvia os endereços reais para os seis domínios.
 A comparação entre essa linha de base e a tabela acima isola a variável de forma
 ainda mais estrita: mesmo resolvedor, mesmo túnel, apenas a política mudou.
+
+\subsection{A natureza desta evidência, e o que falta}
+\label{sec:faltacapturas}
+
+A validação apresentada é \textbf{instrumentada}, não visual. Ela consiste em
+medições reproduzíveis com \texttt{dig} e \texttt{curl}, gravadas em arquivo com
+data, hora e fuso, disponíveis em \texttt{evidencias/shield/}. Qualquer leitor
+com acesso ao ambiente pode repetir os comandos e confrontar os resultados.
+
+Essa forma de evidência tem vantagens sobre a captura de tela --- é
+reproduzível, registra o horário de cada medição e não depende de interpretação
+visual --- e uma desvantagem relevante para este trabalho: \textbf{o enunciado
+pede capturas de tela da navegação filtrada}, e elas não foram coletadas.
+
+Para fechar esse ponto, faltam quatro capturas, todas da janela completa do
+navegador com a barra de endereço visível:
+
+\begin{table}[H]
+\centering
+\caption{Capturas de navegação ainda a coletar}
+\label{tab:faltacapturas}
+\footnotesize
+\begin{tabular}{p{2.7cm}p{2.2cm}p{7.6cm}}
+\toprule
+\textbf{Domínio} & \textbf{Túnel} & \textbf{O que precisa aparecer na tela} \\
+\midrule
+\texttt{tiktok.com} & ativo &
+a página não carregando, com a barra de endereço legível e o indicador de VPN
+visível na mesma imagem ou em captura imediatamente adjacente \\
+\addlinespace
+\texttt{tiktok.com} & desconectado &
+o mesmo endereço carregando normalmente, com o cliente VPN em
+\texttt{DISCONNECTED} \\
+\addlinespace
+\texttt{x.com} & ativo &
+idem ao primeiro caso, para demonstrar bloqueio por categoria e não por lista \\
+\addlinespace
+\texttt{upf.br} & ativo &
+o domínio de controle carregando normalmente \textbf{com a VPN ligada}, na
+mesma sessão de navegação dos anteriores \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Três observações sobre a escolha dos domínios. \texttt{tiktok.com} e
+\texttt{x.com} são os alvos adequados porque não publicam registro
+\texttt{AAAA} e, portanto, estão integralmente bloqueados --- ao contrário de
+\texttt{facebook.com}, que a Seção~\ref{sec:ipv6} mostra ser alcançável por
+IPv6 e cuja captura, por isso, exibiria o oposto do que se pretende
+demonstrar. O domínio de controle precisa aparecer \emph{com a VPN ligada}, pois
+é ele que separa filtragem seletiva de indisponibilidade geral. E as capturas
+devem ser tomadas após limpeza do cache de resolução, pelo motivo exposto na
+Seção~3.
 
 \section{Uma limitação encontrada: a filtragem alcança apenas IPv4}
 \label{sec:ipv6}
