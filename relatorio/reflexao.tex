@@ -15,7 +15,7 @@ O \emph{Zero Trust} desmonta exatamente essa premissa. A formulação canônica
 constitui evidência de legitimidade. Estar dentro não é credencial.
 
 O resultado mais instrutivo deste trabalho é uma demonstração acidental desse
-princípio. A coleta descrita na Seção~5 do Capítulo~\ref{cap:isolamento}
+princípio. A coleta descrita na Seção~\ref{sec:partunel}
 registra uma máquina \textbf{dentro} do túnel, com a aplicação
 \textbf{inalcançável} por ele. A diferença entre o estado alcançável e o
 inalcançável não foi a conexão VPN --- que estava ativa nos dois casos --- mas
@@ -101,14 +101,23 @@ Um relatório que apresentasse apenas os controles funcionando descreveria um
 ambiente que não existe. Três lacunas documentadas merecem retomada aqui, porque
 cada uma ensina algo sobre a natureza das camadas.
 
-\textbf{A filtragem por DNS alcança apenas IPv4.} Conforme a
-Seção~5 do Capítulo~\ref{cap:shield}, o Shield desvia o registro \texttt{A} e
-deixa o \texttt{AAAA} intacto. Domínios com IPv6 publicado permanecem
-acessíveis. A lição não é que o controle seja inútil, mas que ele pertence à
-camada de \emph{redução de ruído}: reduz o custo de comportamento indesejado,
-sem constituir contenção. Confundir as duas coisas é um erro comum de
-arquitetura, e ele fica visível quando a cobertura do controle depende de uma
-propriedade do alvo --- aqui, a de publicar ou não um registro \texttt{AAAA}.
+\textbf{A filtragem não alcança o que não atravessa o túnel.} Conforme a
+Seção~\ref{sec:ipv6}, a WPC está configurada como \texttt{IPv4 Only}. O tráfego
+IPv6 do cliente nunca entra no túnel, e por isso escapa integralmente do Shield
+--- domínios com IPv6 publicado, como \texttt{facebook.com}, permanecem
+acessíveis mesmo com a regra de bloqueio ativa.
+
+A lição é mais interessante do que um defeito de produto, porque não há defeito:
+cada peça faz exatamente o que promete. O que ocorreu foi que \textbf{o alcance
+de um controle de segurança ficou determinado por uma decisão de alocação de
+endereços} --- tomada em outra tela, por outra razão, provavelmente sem que
+ninguém a enxergasse como decisão de segurança.
+
+É assim que lacunas aparecem em arquiteturas de defesa em profundidade. Não por
+uma camada falhar, mas porque o escopo de uma camada é definido em outro lugar,
+e ninguém verificou se os escopos se sobrepõem de fato. Uma camada que cobre
+menos do que se supõe é mais perigosa do que uma camada ausente, porque produz
+confiança sem lastro.
 
 \textbf{O IPS não vê o que não atravessa o túnel.} Com o grupo em
 \emph{split tunnel}, o \texttt{Traffic Filtering} inspeciona apenas o tráfego

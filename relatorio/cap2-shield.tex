@@ -160,6 +160,7 @@ A comparação entre essa linha de base e a tabela acima isola a variável de fo
 ainda mais estrita: mesmo resolvedor, mesmo túnel, apenas a política mudou.
 
 \section{Uma limitação encontrada: a filtragem alcança apenas IPv4}
+\label{sec:ipv6}
 
 Durante a verificação, \texttt{facebook.com} e \texttt{instagram.com}
 continuaram acessíveis mesmo com o túnel ativo e o registro \texttt{A} desviado
@@ -198,16 +199,53 @@ tanto em IPv4 quanto em IPv6, o que demonstra que o caminho IPv6 estava
 funcional para todos os destinos. Os domínios sem registro \texttt{AAAA}
 permanecem integralmente bloqueados.
 
-\textbf{A conclusão é incômoda e deve ser declarada:} a eficácia do bloqueio por
-DNS, neste produto, depende de o destino não publicar IPv6 --- o que é uma
-propriedade do alvo, não da política. Um controle de segurança cuja cobertura
-varia conforme o alvo não é um controle confiável isoladamente.
+\subsection{A causa: a WPC é IPv4-only}
 
-A mitigação adequada não é desabilitar IPv6 no cliente, o que apenas mascara o
-problema. É reconhecer que a filtragem por DNS pertence a uma camada de
-\emph{redução de ruído} e não de contenção, e que a contenção efetiva depende do
-controle de rota --- no caso deste ambiente, da decisão de \emph{split tunnel}
-discutida na Seção~\ref{sec:split}.
+Seria tentador atribuir o comportamento a uma falha do \texttt{Domain
+Filtering}. A causa, porém, é anterior e está declarada na configuração da
+própria nuvem privada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-7/02-wpc-ipv4-only.png}
+\caption{Configuração da WPC. O parâmetro \texttt{IP Allocation Versions} está
+em \textbf{\texttt{IPv4 Only}}, e a única sub-rede definida é
+\texttt{100.96.0.0/11}, igualmente IPv4.}
+\label{fig:ipv4only}
+\end{figure}
+
+A WPC aloca endereços exclusivamente em IPv4. O túnel, em consequência,
+\textbf{transporta apenas IPv4}. Tráfego IPv6 do cliente não entra no túnel em
+circunstância alguma --- nem mesmo em \emph{full tunnel}, porque não há IPv6 a
+rotear --- e segue pela interface nativa da máquina, por fora de toda a
+infraestrutura da WPC.
+
+O Shield atua sobre o que atravessa a WPC. Se o IPv6 não atravessa, não há onde
+filtrar. O desvio do registro \texttt{A} sem o correspondente \texttt{AAAA} não
+é um defeito da filtragem: é a consequência coerente de uma nuvem privada
+alocada apenas em IPv4.
+
+\subsection{Consequência e remediação}
+
+A conclusão deve ser declarada sem atenuação: \textbf{em um ambiente IPv4-only,
+a filtragem de domínios cobre apenas os destinos que não publicam IPv6}. A
+cobertura do controle passa a depender de uma propriedade do alvo, e não da
+política --- o que é precisamente o que se espera que um controle de segurança
+não faça.
+
+A remediação apropriada é habilitar alocação em pilha dupla na WPC, de modo que
+o IPv6 também atravesse o túnel e fique sujeito às mesmas regras. O custo é
+relevante: alterar as sub-redes da WPC \textbf{reatribui os endereços de todos
+os dispositivos e conectores}, conforme adverte a própria tela. Em um ambiente
+em produção isso seria uma janela de manutenção; neste trabalho, implicaria
+invalidar o endereço \texttt{100.96.1.4} ao qual o ativo crítico está vinculado
+e refazer as evidências do Capítulo~\ref{cap:isolamento}.
+
+Por essa razão a configuração foi mantida como está, e a limitação é
+documentada em vez de contornada. Desabilitar IPv6 no cliente produziria
+capturas mais favoráveis, mas mascararia o problema: resolveria para a máquina
+de demonstração e não para as demais, e não alteraria o fato de que a política
+não alcança a família de endereços.
 
 \section{Por que a filtragem alcança a navegação comum}
 \label{sec:split}
