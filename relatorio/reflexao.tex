@@ -1,0 +1,145 @@
+\chapter*[Reflexão Final]{Reflexão Final}
+\addcontentsline{toc}{chapter}{Reflexão Final}
+\label{cap:reflexao}
+
+\section*{O que o ambiente construído realmente demonstra}
+\addcontentsline{toc}{section}{O que o ambiente construído realmente demonstra}
+
+O modelo tradicional de segurança de rede opera sobre uma premissa simples: há
+um dentro e um fora, e quem está dentro é confiável. A VPN, na sua concepção
+original, é o instrumento dessa premissa --- ela estende a fronteira para que o
+usuário remoto passe a estar ``dentro''.
+
+O \emph{Zero Trust} desmonta exatamente essa premissa. A formulação canônica
+--- \emph{never trust, always verify} --- afirma que a localização na rede não
+constitui evidência de legitimidade. Estar dentro não é credencial.
+
+O resultado mais instrutivo deste trabalho é uma demonstração acidental desse
+princípio. A coleta descrita na Seção~5 do Capítulo~\ref{cap:isolamento}
+registra uma máquina \textbf{dentro} do túnel, com a aplicação
+\textbf{inalcançável} por ele. A diferença entre o estado alcançável e o
+inalcançável não foi a conexão VPN --- que estava ativa nos dois casos --- mas
+o endereço em que o processo escutava.
+
+\begin{quote}
+Estar na VPN não expõe nada. A conexão cria um caminho possível; quem decide se
+existe algo no fim dele é o serviço.
+\end{quote}
+
+Essa separação entre \emph{alcançabilidade} e \emph{exposição} é a tradução
+concreta, em nível de \emph{socket}, do que o Zero Trust afirma em nível de
+arquitetura.
+
+\section*{Defesa em profundidade: o que cada camada faz, e o que não faz}
+\addcontentsline{toc}{section}{Defesa em profundidade: o que cada camada faz}
+
+A combinação exigida pelo enunciado --- VPN, MFA e IPS --- não é uma soma de
+controles equivalentes. Cada um responde a uma pergunta diferente, e nenhum
+responde à pergunta dos outros.
+
+\begin{table}[H]
+\centering
+\caption{As camadas, a pergunta que cada uma responde e o que não cobre}
+\label{tab:camadas}
+\footnotesize
+\begin{tabular}{p{2.3cm}p{4.3cm}p{5.6cm}}
+\toprule
+\textbf{Camada} & \textbf{Pergunta que responde} & \textbf{O que não cobre} \\
+\midrule
+\textbf{VPN} & Existe caminho até o recurso? &
+Não diz quem é o solicitante nem o que ele pode fazer \\
+\addlinespace
+\textbf{MFA} & Quem é o solicitante? &
+Não diz a que dados ele tem direito \\
+\addlinespace
+\textbf{IPS / Shield} & O conteúdo que trafega é legítimo? &
+Não substitui autorização; inspeciona, não decide direitos \\
+\addlinespace
+\textbf{Autorização na aplicação} & Este usuário pode ler \emph{este} registro? &
+Nada --- é a única camada que responde a essa pergunta \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A quarta linha é a que importa para o argumento, e é a que o enunciado não
+pedia. Durante a construção, a aplicação foi endurecida de modo que um aluno não
+consegue ler a ficha de outro --- recebendo \texttt{404}, e não \texttt{403},
+para não confirmar a existência do registro. Esse controle opera
+\textbf{dentro} do túnel, sobre um usuário já autenticado com dois fatores.
+
+É precisamente aí que o arranjo deixa de ser perímetro e começa a ser Zero
+Trust. Uma VPN com MFA, sozinha, apenas move a fronteira: quem a atravessa
+recebe acesso amplo. O que impede isso é a aplicação não confiar no túnel ---
+continuar exigindo identidade e verificar autorização a cada requisição, como se
+a rede fosse hostil. Porque, sob Zero Trust, ela é.
+
+\section*{Identidade federada: o segundo fator pode viver fora}
+\addcontentsline{toc}{section}{Identidade federada: o segundo fator pode viver fora}
+
+O Capítulo~\ref{cap:mfa} documenta uma assimetria que inicialmente parecia um
+problema: o segundo fator do administrador não é imposto pelo CloudConnexa, mas
+pelo Google, por delegação.
+
+A reflexão que o caso rende é que \textbf{a obrigatoriedade de um controle não
+exige que ele seja implementado pelo serviço que a exige}. O que a exige é a
+recusa, pelo serviço, de qualquer caminho de entrada alternativo. O CloudConnexa
+não oferece senha local ao administrador; não há porta lateral. A cadeia ---
+delegação demonstrada, exigência demonstrada no provedor, ausência de caminho
+alternativo --- sustenta a afirmação de MFA obrigatório tão bem quanto uma
+implementação local sustentaria.
+
+Isso é identidade federada com MFA no provedor, padrão corrente em arquiteturas
+Zero Trust. A condição para que funcione é a confiança no provedor ser
+explícita e verificável --- e, neste caso, ela é literalmente legível na barra
+de endereço, no parâmetro \texttt{iss=https://accounts.google.com} que retorna
+ao console.
+
+\section*{Onde a profundidade é mais rasa do que parece}
+\addcontentsline{toc}{section}{Onde a profundidade é mais rasa do que parece}
+
+Um relatório que apresentasse apenas os controles funcionando descreveria um
+ambiente que não existe. Três lacunas documentadas merecem retomada aqui, porque
+cada uma ensina algo sobre a natureza das camadas.
+
+\textbf{A filtragem por DNS alcança apenas IPv4.} Conforme a
+Seção~5 do Capítulo~\ref{cap:shield}, o Shield desvia o registro \texttt{A} e
+deixa o \texttt{AAAA} intacto. Domínios com IPv6 publicado permanecem
+acessíveis. A lição não é que o controle seja inútil, mas que ele pertence à
+camada de \emph{redução de ruído}: reduz o custo de comportamento indesejado,
+sem constituir contenção. Confundir as duas coisas é um erro comum de
+arquitetura, e ele fica visível quando a cobertura do controle depende de uma
+propriedade do alvo --- aqui, a de publicar ou não um registro \texttt{AAAA}.
+
+\textbf{O IPS não vê o que não atravessa o túnel.} Com o grupo em
+\emph{split tunnel}, o \texttt{Traffic Filtering} inspeciona apenas o tráfego
+interno da WPC. O \texttt{Domain Filtering} alcança a navegação comum por outra
+razão --- opera no nome, antes da decisão de rota. Dois controles do mesmo
+produto, com escopos diferentes, porque atuam em camadas diferentes da pilha.
+
+\textbf{A alteração das políticas não é auditada.} Conforme o
+Capítulo~\ref{cap:logs}, desativar o segundo fator de toda a organização não
+produz evento algum no registro de auditoria. Esta é a lacuna mais séria, e é
+de natureza distinta das outras duas: as primeiras limitam o alcance de um
+controle; esta limita a capacidade de \emph{saber} se os controles foram
+alterados. Um registro de auditoria que não cobre mudanças no próprio
+mecanismo de controle deixa de ser confiável para investigação --- exatamente
+quando mais seria necessário.
+
+\section*{Síntese}
+\addcontentsline{toc}{section}{Síntese}
+
+A melhoria que o modelo Zero Trust traz a este ambiente não está em nenhum dos
+controles individualmente --- todos existem há décadas. Está na recusa de
+tratar a conexão como autorização.
+
+A VPN deixou de ser a fronteira que concede acesso e passou a ser apenas o
+caminho. A identidade é verificada no ingresso, com dois fatores, e verificada
+novamente a cada requisição à aplicação. O conteúdo é inspecionado. E o ativo,
+mesmo cercado por todas essas camadas, continua vinculado a um único endereço
+--- de modo que, se todas elas falhassem simultaneamente, ainda não haveria
+porta aberta na rede local nem na internet.
+
+Essa última propriedade é a que a Tabela~\ref{tab:tunel} demonstra, e é também
+a mais barata de todas: uma linha de configuração que torna explícito o
+endereço de publicação. Segurança raramente é o controle mais sofisticado da
+pilha. Com frequência é o padrão que se recusou a ser permissivo.

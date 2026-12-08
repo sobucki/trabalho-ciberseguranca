@@ -1,0 +1,40 @@
+LINHA DE BASE DO SHIELD — 08/12/2026 14:37:09 -0300
+
+Coletado com o Shield AINDA DESLIGADO (Domain Filtering: Off,
+Traffic Filtering: Off na Default Policy) e com o tunel ATIVO.
+Serve de controle 'antes' para o Capitulo 2: as mesmas consultas,
+pelo mesmo resolvedor, devem mudar depois que a politica for ligada.
+
+IP DO TUNEL NESTA MAQUINA
+  100.96.1.4
+
+RESOLVEDOR DO SISTEMA (/etc/resolv.conf)
+  nameserver 100.96.1.1
+
+ORDEM DOS RESOLVEDORES (scutil --dns)
+  O resolvedor do CloudConnexa vem ANTES do roteador, mesmo com
+  Internet Access = Split Tunnel On. E por isso que o Domain
+  Filtering alcanca a navegacao comum sem precisar de Full Tunnel.
+  resolver #1
+    nameserver[0] : 100.96.1.1
+    if_index : 32 (utun8)
+    order    : 104000
+  resolver #2
+    nameserver[0] : 2804:1354:ffff:ffe8::228
+    if_index : 15 (en0)
+    order    : 200000
+
+RESPOSTAS POR RESOLVEDOR
+  dominio        sistema              cloudconnexa         roteador
+  --------       -------              ------------         --------
+  facebook.com   57.144.170.1         57.144.170.1         157.240.226.35
+  instagram.com  57.144.170.34        57.144.170.34        157.240.226.174
+  tiktok.com     2.18.20.74           2.18.20.74           95.100.156.13
+  bet365.com     5.226.179.10         5.226.179.10         5.226.179.10
+  x.com          162.159.140.229      162.159.140.229      172.66.0.227
+  upf.br         20.157.222.42        20.157.222.42        20.157.222.42
+
+LEITURA
+  A coluna 'sistema' coincide com 'cloudconnexa' em todos os dominios,
+  e difere de 'roteador' em alguns. Isso prova que as consultas do
+  sistema saem pelo resolvedor da WPC, e nao pelo da rede local.

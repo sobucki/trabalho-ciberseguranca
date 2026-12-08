@@ -1,0 +1,46 @@
+\chapter*[Introdução]{Introdução}
+\addcontentsline{toc}{chapter}{Introdução}
+
+Este relatório documenta o projeto, a configuração e a validação de uma
+infraestrutura de acesso remoto seguro construída sobre o OpenVPN CloudConnexa.
+O objetivo central não é apenas levantar um túnel: é demonstrar, com evidência
+coletada no momento em que cada fato ocorreu, que a superfície de ataque de uma
+aplicação própria é \emph{nula} fora desse túnel.
+
+O ambiente reúne três identidades --- um administrador e dois usuários comuns
+---, todas submetidas a autenticação em dois fatores, e um ativo crítico
+hospedado na máquina do administrador. Sobre esse arranjo são aplicados
+controles de filtragem de conteúdo e um registro de auditoria que permite
+reconstruir o que aconteceu.
+
+\section*{Método e critério de evidência}
+\addcontentsline{toc}{section}{Método e critério de evidência}
+
+Uma decisão metodológica atravessa todo o trabalho e convém declará-la desde o
+início: \textbf{nenhuma afirmação deste relatório é sustentada por uma captura
+isolada}. Toda prova de negativa --- ``o serviço não é alcançável por este
+caminho'' --- é acompanhada de um \emph{controle positivo} coletado no mesmo
+instante e pelo mesmo caminho.
+
+A razão é simples. Uma conexão recusada é compatível com pelo menos três
+explicações distintas: o serviço está de fato restrito ao endereço pretendido; o
+roteador isola os clientes da rede sem fio; ou o sistema operacional negou ao
+terminal a permissão de rede local. Um teste que não separe essas hipóteses não
+prova nada. O controle positivo --- um segundo serviço, deliberadamente aberto,
+testado no mesmo segundo --- elimina as duas últimas e atribui a causa ao que se
+quer demonstrar.
+
+O mesmo princípio se aplica às demais seções: cada bloqueio do Shield é
+apresentado ao lado de um domínio de controle que deve continuar funcionando, e
+cada prova de isolamento é apresentada como um par A/B em que apenas uma
+variável muda.
+
+\section*{Organização do documento}
+\addcontentsline{toc}{section}{Organização do documento}
+
+O Capítulo~\ref{cap:mfa} trata da organização e da autenticação forte. O
+Capítulo~\ref{cap:shield} documenta as políticas de bloqueio. O
+Capítulo~\ref{cap:isolamento} descreve a aplicação escolhida e prova seu
+isolamento. O Capítulo~\ref{cap:logs} reúne a coleta de logs e a auditoria,
+incluindo as limitações encontradas na plataforma. A Reflexão Final discute por
+que o modelo Zero Trust melhora a segurança deste arranjo.

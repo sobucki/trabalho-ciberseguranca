@@ -14,3 +14,20 @@ coverage/
 
 # macOS
 .DS_Store
+
+# LaTeX - intermediarios e o PDF gerado
+# O PDF e reconstruido com `latexmk -pdf relatorio.tex` e pesa ~8 MB;
+# versiona-lo a cada recompilacao incharia o historico sem ganho.
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.lof
+relatorio/*.lot
+relatorio/*.idx
+relatorio/*.ilg
+relatorio/*.ind
+relatorio/*.fls
+relatorio/*.fdb_latexmk
+relatorio/*.synctex.gz
+relatorio/relatorio.pdf

@@ -1,0 +1,226 @@
+\chapter{Organização e autenticação forte}
+\label{cap:mfa}
+
+Este capítulo documenta a configuração da organização no CloudConnexa e a
+ativação da autenticação em dois fatores para as três identidades do projeto.
+
+\section{As três identidades e o limite do plano}
+
+O ambiente foi construído sobre o plano gratuito do CloudConnexa, cujo modelo de
+cobrança é por \emph{seat} --- e um \emph{seat} corresponde a um usuário
+\textbf{ativado} ou a um conector. A conta opera em 4 de 5 \emph{seats}: três
+usuários mais o conector já existente.
+
+\begin{table}[H]
+\centering
+\caption{Distribuição final de identidades e dispositivos}
+\label{tab:identidades}
+\footnotesize
+\begin{tabular}{llll}
+\toprule
+\textbf{Identidade} & \textbf{Papel} & \textbf{Dispositivo} & \textbf{IP de túnel} \\
+\midrule
+\texttt{91075@upf.br} & Owner (Admin) & MacBook Pro --- macOS 26.6.2 & \texttt{100.96.1.4} \\
+\texttt{usuario1}     & Member        & iPhone --- iOS 26.6.2        & \texttt{100.96.1.2} \\
+\texttt{usuario2}     & Member        & Mac mini --- macOS 15.7.3    & \texttt{100.96.1.3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A restrição de \textbf{um dispositivo por usuário}, imposta pelo plano, não é um
+detalhe administrativo: ela determinou a arquitetura. O ativo crítico precisa
+ser hospedado na máquina do administrador, e a vaga única do Owner estava
+ocupada por um aparelho iOS que teve de ser removido para liberá-la. A
+Figura~\ref{fig:limite} mostra o controle em ação.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{etapa-2/01-limite-dispositivos.png}
+\caption{O botão \texttt{Add Device} desabilitado na aba de dispositivos do
+Owner, com o aviso \emph{``Max Devices Per User limit is reached''}. O limite é
+de um dispositivo por usuário e não foi elevado.}
+\label{fig:limite}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{etapa-2/03-tres-usuarios.png}
+\caption{As três identidades no grupo \texttt{Default}, com os papéis Owner e
+Member.}
+\label{fig:usuarios}
+\end{figure}
+
+\section{A ativação do segundo fator}
+
+O interruptor \texttt{Two-Factor Authentication}, em
+\texttt{Settings → User Authentication}, governa o método \emph{CloudConnexa
+Username \& Password}. Ele foi ativado, e o parâmetro
+\texttt{Allow Trusted Devices} foi \textbf{deliberadamente mantido inativo}.
+
+Essa segunda decisão merece justificativa, porque é contraintuitiva: o recurso
+existe para melhorar a experiência do usuário. Marcado, ele dispensa o segundo
+fator por trinta dias em dispositivos marcados como confiáveis. Para uma
+infraestrutura em produção isso pode ser aceitável; para este trabalho, seria
+fatal --- as evidências de login passariam a mostrar acessos entrando
+diretamente, e o que se quer demonstrar é precisamente que o segundo fator é
+\emph{exigido}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{etapa-2/02-2fa-ligado.png}
+\caption{\texttt{Two-Factor Authentication} em \texttt{Active} e
+\texttt{Allow Trusted Devices} em \texttt{Inactive}.}
+\label{fig:2fa}
+\end{figure}
+
+\section{O caso do administrador: identidade federada}
+
+A conta do Owner apresenta uma particularidade que exige tratamento cuidadoso.
+Ela é uma \emph{Linked Google Account}: a aba
+\texttt{My Account → Security \& Privacy} não oferece senha nem segundo fator
+próprios, apenas remete ao Google. O interruptor ativado na seção anterior,
+portanto, \textbf{não governa o login do administrador}.
+
+Um leitor rigoroso pode objetar: se o MFA do administrador não é imposto pelo
+CloudConnexa, a exigência de ``MFA obrigatório para todos os usuários'' estaria
+descumprida. A resposta é uma cadeia de três elos, e os três são demonstráveis.
+
+\subsection{Elo 1 --- o CloudConnexa delega}
+
+A aba \texttt{Authentication} do próprio Owner declara, textualmente:
+\emph{``CloudConnexa Username \& Password and OAuth (Google, Microsoft) are
+managed in My Account for the Owner.''}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{etapa-2/00c-owner-authentication.png}
+\caption{A aba \texttt{Authentication} do Owner: a autenticação é administrada
+fora do console da organização.}
+\label{fig:delegacao}
+\end{figure}
+
+Convém registrar uma armadilha: a coluna \texttt{Authentication} da lista de
+usuários exibe o valor \texttt{CloudConnexa} para o Owner, o que, lido
+isoladamente, contradiz a tese da delegação. É a figura acima que desfaz a
+ambiguidade, e por isso ela é citada aqui e não apenas arquivada.
+
+\subsection{Elo 2 --- o login do console é desviado para o Google}
+
+Em uma janela anônima, sem sessão prévia, o acesso a
+\texttt{rsobuckiupf.openvpn.com} redireciona para
+\texttt{myaccount.openvpn.com}, que solicita apenas o identificador. É a tela
+seguinte que entrega a autenticação ao Google.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{etapa-2/00b2-login-admin-google.png}
+\caption{Após o identificador do Owner, o navegador está em
+\texttt{accounts.google.com}, e o Google nomeia \texttt{openvpn.com} como a parte
+confiante.}
+\label{fig:handoff}
+\end{figure}
+
+O login é \emph{username-first}: existe uma porta única, e o provedor é
+escolhido depois, pela identidade. O mesmo formulário que envia
+\texttt{usuario1} para senha e TOTP envia \texttt{91075@upf.br} para o Google.
+É o CloudConnexa quem decide o destino --- e nenhum destino dispensa o segundo
+fator.
+
+\subsection{Elo 3 --- o Google cobra o segundo fator}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{etapa-2/00b3-admin-2sv-google.png}
+\caption{O Google exigindo a \textbf{Verificação em duas etapas} para a conta
+\texttt{91075@upf.br}, dentro do fluxo que leva ao console.}
+\label{fig:2sv}
+\end{figure}
+
+Esta figura é a peça decisiva do capítulo, e vale explicitar por quê. Uma
+captura da página de configurações da conta provaria apenas que o segundo fator
+está \emph{cadastrado}; um cético poderia lembrar que o Google às vezes dispensa
+o desafio em sessões conhecidas. A captura acima foi feita em janela anônima,
+sem sessão prévia --- e por isso mostra o fator sendo \emph{cobrado}, não apenas
+configurado.
+
+O circuito se fecha no nível do protocolo. A URL de retorno ao console carrega o
+emissor da asserção e o código de autorização:
+
+\begin{terminal}
+rsobuckiupf.openvpn.com/status?state=CVPN\&iss=https://accounts.google.com\&code=...
+\end{terminal}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{etapa-2/00b5-admin-callback-oauth.png}
+\caption{O console aberto após o retorno OAuth. O parâmetro
+\texttt{iss=https://accounts.google.com} na barra de endereço identifica quem
+emitiu a asserção que estabeleceu a sessão.}
+\label{fig:callback}
+\end{figure}
+
+\section{O segundo fator dos usuários comuns}
+
+Para \texttt{usuario1} e \texttt{usuario2}, o segundo fator é um TOTP inscrito
+em aplicativo autenticador, governado pelo interruptor da
+Seção~\ref{cap:mfa}. A prova de que ele é exigido está na
+Figura~\ref{fig:connect}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-2/04-mfa-no-connect.png}
+\caption{À direita, o OpenVPN Connect com o perfil em \texttt{DISCONNECTED} e o
+aviso \emph{``Authentication Needed''}; à esquerda, o navegador do sistema
+exigindo o código de dois fatores. Não existe túnel enquanto o código não for
+informado.}
+\label{fig:connect}
+\end{figure}
+
+Vale notar o mecanismo: o cliente \textbf{não solicita a credencial dentro do
+aplicativo}. Ele delega ao navegador do sistema, que conduz o desafio em
+\texttt{auth.openvpn.com}. É o mesmo padrão que encaminha o administrador ao
+Google --- o CloudConnexa não autentica ninguém por conta própria.
+
+\section{Matriz de evidências}
+
+\begin{table}[H]
+\centering
+\caption{Evidências do Capítulo~\ref{cap:mfa}, por identidade e natureza de prova}
+\label{tab:matriz}
+\footnotesize
+\begin{tabular}{p{2.2cm}p{2.6cm}p{4.1cm}p{4.1cm}}
+\toprule
+\textbf{Identidade} & \textbf{Método} & \textbf{O MFA existe} & \textbf{O MFA é exigido} \\
+\midrule
+Admin (Owner) & Google OAuth &
+Figuras~\ref{fig:delegacao} e \ref{fig:2fa} &
+Figuras~\ref{fig:handoff}, \ref{fig:2sv} e \ref{fig:callback} \\
+\addlinespace
+\texttt{usuario1} & CloudConnexa + TOTP &
+evento \texttt{Configured 2FA With Authenticator App} no Audit Log &
+Figura~\ref{fig:connect} e seu equivalente em iOS \\
+\addlinespace
+\texttt{usuario2} & CloudConnexa + TOTP &
+idem &
+Figura~\ref{fig:connect} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A coluna da direita é a que sustenta a exigência do enunciado. Uma tela de
+configuração demonstra que o controle \emph{existe}; apenas a tela do fluxo de
+autenticação demonstra que ele é \emph{imposto}. Sempre que as duas estavam
+disponíveis, foi a segunda que entrou neste relatório.
+
+\section{Uma observação sobre revogação}
+
+Durante a liberação da vaga de dispositivo do administrador, o aparelho iOS
+originalmente registrado foi removido e seu certificado, revogado. O arquivo de
+perfil, contudo, \textbf{permaneceu instalado no aparelho} --- o cliente não o
+apaga quando o dispositivo some do lado do servidor.
+
+O comportamento é correto e vale registrá-lo: revogar no servidor não remove
+nada do cliente. O artefato continua lá, inofensivo, porque a confiança foi
+cortada do outro lado da relação. É exatamente o que se espera de uma
+infraestrutura de chaves públicas, e um lembrete de que a posse de um perfil não
+equivale a acesso.

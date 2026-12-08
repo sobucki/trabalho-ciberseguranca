@@ -1,0 +1,206 @@
+\chapter{Coleta de logs e auditoria}
+\label{cap:logs}
+
+Este capítulo reúne os registros produzidos pelo ambiente e --- tão importante
+quanto --- declara o que a plataforma \emph{não} registra. O enunciado pede
+evidência de conexões, falhas de MFA e eventos do Shield; as três estão
+disponíveis, mas com limitações que convém expor em vez de contornar.
+
+\section{As fontes de registro}
+
+O ambiente produz registro em três lugares distintos:
+
+\begin{table}[H]
+\centering
+\caption{Fontes de registro disponíveis}
+\label{tab:fontes}
+\footnotesize
+\begin{tabular}{p{3.4cm}p{5.0cm}p{4.2cm}}
+\toprule
+\textbf{Fonte} & \textbf{O que registra} & \textbf{Retenção} \\
+\midrule
+\texttt{API \& Logs → Audit Log} &
+alterações de entidades, logins e falhas de login &
+7 dias (plano gratuito) \\
+\addlinespace
+\texttt{Shield → Metrics} &
+eventos de domínio e de tráfego, monitorados e bloqueados &
+7 dias \\
+\addlinespace
+A própria aplicação &
+autenticação, autorização e limitação de tentativas &
+local, sem expurgo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A retenção de sete dias do plano gratuito é restrição relevante: condiciona o
+momento de gerar os eventos que se deseja evidenciar, que precisam ser
+capturados dentro da janela de entrega.
+
+\section{Conexões}
+
+O \texttt{Audit Log} registra o ciclo completo de ingresso de um usuário, com
+precisão de segundos. A sequência de \texttt{usuario1}, reproduzida abaixo, é
+representativa:
+
+\begin{table}[H]
+\centering
+\caption{Ciclo de ingresso de um usuário, conforme o Audit Log}
+\label{tab:ingresso}
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+\textbf{Horário (UTC)} & \textbf{Evento} & \textbf{Detalhe} \\
+\midrule
+23:44:13 & \texttt{Configured 2FA With Authenticator App} & inscrição do segundo fator \\
+23:44:14 & \texttt{Client Login} & primeiro ingresso \\
+23:44:18 & \texttt{Created Device} & \texttt{device\_1795736657935} \\
+23:44:19 & \texttt{Downloaded Profile} & certificado \texttt{2bbe16} \\
+23:45:09 & \texttt{Client Login} & reconexão, 55 s depois \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-2/05e-audit-log-2fa-usuario1.png}
+\caption{Registro da inscrição do segundo fator, do primeiro ingresso, da
+criação do dispositivo e do download do perfil, com IP público, agente de
+usuário e identificador de requisição.}
+\label{fig:auditusuario1}
+\end{figure}
+
+Cada linha traz horário em UTC, quem iniciou a ação, endereço IP público,
+agente de usuário e um identificador de requisição --- material suficiente para
+reconstruir uma sessão.
+
+\subsection{Por que a reconexão não exigiu novo fator}
+
+A última linha da Tabela~\ref{tab:ingresso} é uma reconexão ocorrida 55 segundos
+após a primeira, e ela \textbf{não} solicitou o segundo fator. Não se trata de
+falha nem do recurso \texttt{Allow Trusted Devices}, que permanece desativado.
+
+A causa está no parâmetro \texttt{Connect Auth} do grupo \texttt{Default}, que
+opera no modo \texttt{On prior auth timeout}. O túnel em si é autenticado pelo
+certificado contido no perfil; o \texttt{Connect Auth} determina se, e quando, o
+cliente adicionalmente solicita as credenciais da conta. Nesse modo, apenas após
+a expiração da autenticação anterior.
+
+O console não exibe esse prazo em lugar algum. O \texttt{Connection Timeout} de
+24 horas, definido em \texttt{Settings → Users}, é outro parâmetro: determina
+quanto tempo uma conexão dura antes de cair, não quando a credencial expira.
+
+\section{Falhas de autenticação}
+
+O vocabulário de eventos do \texttt{Audit Log} pode ser inspecionado pelo filtro
+\texttt{Operation Type}, sem necessidade de provocar falhas. Existem exatamente
+três tipos de falha, e a classificação é \textbf{por porta de entrada}:
+
+\begin{itemize}[leftmargin=*]
+	\item \texttt{Admin Portal Login Failure}
+	\item \texttt{Client Login Failure}
+	\item \texttt{User Portal Login Failure}
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-2/05-audit-log-tipos-falha.png}
+\caption{Os três tipos de falha disponíveis no filtro de operações. Nenhum deles
+menciona MFA, 2FA ou TOTP.}
+\label{fig:tiposfalha}
+\end{figure}
+
+% ---------------------------------------------------------------
+% ENCAIXE: a captura da falha de MFA gerada em 08/12 entra aqui,
+% junto com a linha correspondente do Audit Log.
+% ---------------------------------------------------------------
+
+\subsection{Primeira limitação: a causa da falha não é registrada}
+
+Buscando por ``2FA'' no vocabulário de operações, o único resultado é
+\texttt{Configured 2FA With Authenticator App} --- que é a \emph{inscrição} do
+fator, não uma falha. Não existe tipo de evento específico para código TOTP
+incorreto.
+
+A consequência é direta e deve ser declarada: \textbf{o registro não distingue
+uma senha incorreta de um segundo fator incorreto}. Ambos produzem o mesmo
+\texttt{Client Login Failure} ou \texttt{User Portal Login Failure}, conforme a
+porta de entrada utilizada.
+
+Para fins de detecção, isso significa que um alerta construído sobre esses
+eventos consegue identificar \emph{tentativa de acesso malsucedida}, mas não
+consegue distinguir um usuário que esqueceu a senha de um atacante que possui a
+senha e está tentando contornar o segundo fator --- cenários com urgências
+bastante diferentes.
+
+\subsection{Segunda limitação: alterações de configuração não são auditadas}
+
+A ativação do \texttt{Two-Factor Authentication}, documentada no
+Capítulo~\ref{cap:mfa}, \textbf{não gerou nenhum evento}. Filtrando o
+\texttt{Audit Log} por \texttt{Entity Type = Settings Configuration} no período,
+o resultado é ``Nothing found''. Tampouco existe tipo de entidade cujo nome
+contenha ``auth''.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-2/05c-audit-log-sem-settings.png}
+\caption{Nenhum evento sob \texttt{Settings Configuration}, embora a política de
+autenticação tenha sido alterada no período consultado.}
+\label{fig:semsettings}
+\end{figure}
+
+O \texttt{Audit Log} cobre operações sobre entidades --- usuários, dispositivos,
+grupos --- e eventos de autenticação, mas \textbf{não registra a alteração das
+políticas de segurança}. Em termos práticos: é possível desativar o segundo
+fator de toda a organização sem deixar rastro no registro de auditoria.
+
+Para um ambiente real, essa seria a lacuna mais séria encontrada neste trabalho.
+Ela quebra a propriedade que torna um log de auditoria útil em investigação ---
+a de que mudanças no próprio controle sejam tão rastreáveis quanto o uso do
+controle.
+
+\section{Eventos do Shield}
+
+Os bloqueios produzidos pelas políticas do Capítulo~\ref{cap:shield} são
+registrados em \texttt{Shield → Metrics}, discriminados por regra, com
+exportação em CSV.
+
+Conforme a Figura~\ref{fig:shield-eventos}, os 18 eventos bloqueados no período
+distribuem-se entre a lista de bloqueio (11 eventos, 61,1\%), a categoria
+\emph{Social Networks} (5 eventos, 27,8\%) e a categoria \emph{Gambling} (2
+eventos, 11,1\%).
+
+Esse detalhamento resolve uma ambiguidade que a resposta DNS não resolve. Como
+\texttt{facebook.com} está coberto simultaneamente pela lista e pela categoria,
+observar apenas o endereço devolvido não permite saber qual regra atuou. O
+registro permite.
+
+\section{Síntese das limitações}
+
+\begin{table}[H]
+\centering
+\caption{O que a plataforma registra e o que não registra}
+\label{tab:limitacoes}
+\footnotesize
+\begin{tabular}{p{6.0cm}p{6.6cm}}
+\toprule
+\textbf{Registrado} & \textbf{Não registrado} \\
+\midrule
+Ingresso e saída de usuários, com IP e agente &
+A causa de uma falha de autenticação \\
+\addlinespace
+Criação, alteração e remoção de entidades &
+Alterações nas políticas de segurança \\
+\addlinespace
+Bloqueios do Shield, discriminados por regra &
+--- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nenhuma dessas lacunas impede o funcionamento do ambiente, mas as duas primeiras
+restringem o que se pode afirmar a partir dos registros. Um relatório que
+apresentasse apenas as capturas favoráveis sugeriria uma capacidade de auditoria
+que a plataforma não possui --- e essa, não a ausência em si, seria a falha
+grave.

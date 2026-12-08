@@ -1,0 +1,131 @@
+% =====================================================================
+% Arquitetura Segura de Acesso Remoto com OpenVPN
+% Trabalho Discente Final 2026/2 — Cibersegurança Aplicada — ITEC/UPF
+%
+% Compilar com:  latexmk -pdf relatorio.tex
+% =====================================================================
+
+\documentclass[
+	12pt,
+	oneside,		% entrega digital: sem páginas em branco de verso
+	a4paper,
+	brazil,
+	]{abntex2}
+
+% --- pacotes fundamentais ---
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{microtype}
+
+% --- figuras, tabelas e código ---
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+
+\graphicspath{{../capturas/}}
+
+% --- aparência ---
+\definecolor{azulupf}{RGB}{20,60,120}
+\definecolor{cinzacodigo}{RGB}{245,245,247}
+
+\hypersetup{
+	pdftitle={Arquitetura Segura de Acesso Remoto com OpenVPN},
+	pdfauthor={Rafael Soares Sobucki},
+	pdfsubject={Trabalho Discente Final — Cibersegurança Aplicada},
+	pdfcreator={LaTeX with abnTeX2},
+	colorlinks=true,
+	linkcolor=azulupf,
+	urlcolor=azulupf,
+	citecolor=azulupf,
+	bookmarksdepth=4
+}
+
+% ambiente para saídas de terminal
+\newenvironment{terminal}
+	{\begin{quote}\footnotesize\ttfamily\begingroup\obeylines\obeyspaces}
+	{\endgroup\end{quote}}
+
+% legenda curta para as figuras de evidência
+\newcommand{\evidencia}[1]{\par\vspace{-0.2cm}\footnotesize\textcolor{gray}{Arquivo: \texttt{#1}}\normalsize\par}
+
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+
+% --- capa própria: o enunciado pede nome, disciplina e título ---
+\renewcommand{\imprimircapa}{%
+	\begin{capa}%
+		\center
+		\normalfont
+		{\large\imprimirinstituicao\par}
+		\vspace*{3cm}
+		{\large\imprimirtipotrabalho\par}
+		\vspace*{\fill}
+		{\ABNTEXchapterfont\bfseries\LARGE\imprimirtitulo\par}
+		\vspace*{\fill}
+		{\large\textbf{\imprimirautor}\par}
+		\vspace*{3cm}
+		{\large\imprimirlocal\par}
+		{\large\imprimirdata\par}
+		\vspace*{1cm}
+	\end{capa}%
+}
+
+% --- dados da capa ---
+\titulo{Arquitetura Segura de Acesso Remoto com OpenVPN}
+\autor{Rafael Soares Sobucki}
+\local{Passo Fundo}
+\data{Dezembro de 2026}
+\instituicao{%
+	Universidade de Passo Fundo --- UPF
+	\par
+	Instituto de Tecnologia --- ITEC
+	\par
+	Curso de Ciência da Computação
+	\par
+	Cibersegurança Aplicada}
+\tipotrabalho{Relatório técnico}
+\preambulo{Relatório técnico do Trabalho Discente Final da disciplina de
+Cibersegurança Aplicada, documentando o projeto, a configuração e a validação de
+uma infraestrutura de acesso remoto seguro sobre OpenVPN CloudConnexa.}
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+% ----------------------------------------------------------------
+% Elementos pré-textuais
+% ----------------------------------------------------------------
+\pretextual
+
+\imprimircapa
+
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% ----------------------------------------------------------------
+% Elementos textuais
+% ----------------------------------------------------------------
+\textual
+
+\input{introducao}
+\input{diagrama}
+\input{cap1-mfa}
+\input{cap2-shield}
+\input{cap3-isolamento}
+\input{cap4-logs}
+\input{reflexao}
+
+\end{document}

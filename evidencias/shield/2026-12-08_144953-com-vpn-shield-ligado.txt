@@ -1,0 +1,25 @@
+FILTRAGEM COM O TUNEL ATIVO — 08/12/2026 14:49:53 -0300
+
+Shield LIGADO na Default Policy: Domain Filtering com as categorias
+Social Networks, Gambling e Games bloqueadas; Block List com
+facebook.com, instagram.com e tiktok.com; Traffic Filtering em IPS.
+
+IP do tunel desta maquina: 100.96.1.4
+Resolvedor do sistema:     100.96.1.1
+
+CONSULTAS PELO RESOLVEDOR DA WPC (100.96.1.1)
+
+  facebook.com    status=NOERROR    resposta=100.95.65.125 
+  instagram.com   status=NOERROR    resposta=100.92.103.115 
+  tiktok.com      status=NOERROR    resposta=100.85.31.190 100.81.40.86 100.94.153.130 100.82.236.60 100.92.43.79 100.82.106.30 100.88.86.141 
+  bet365.com      status=NOERROR    resposta=100.84.86.131 
+  x.com           status=NOERROR    resposta=100.95.95.191 
+  upf.br          status=NOERROR    resposta=20.157.222.42 
+
+A MESMA CONSULTA PELO RESOLVEDOR DO ROTEADOR (192.168.18.1)
+  Controle: fora do caminho do Shield, as respostas devem continuar reais.
+
+  facebook.com    157.240.226.35
+  bet365.com      5.226.179.10
+  x.com           162.159.140.229
+  upf.br          20.157.222.42

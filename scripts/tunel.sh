@@ -3,8 +3,11 @@
 #
 # POR QUE ISTO EXISTE
 #
-# Este Mac tem seis interfaces `utun` que NÃO são do CloudConnexa — são do
-# iCloud Private Relay e do Wi-Fi Calling. Elas não têm IPv4 nenhum. Por isso:
+# Este Mac tem seis interfaces `utun` que NÃO são do CloudConnexa — são de
+# serviços de túnel do próprio macOS. Nenhuma delas tem IPv4, e o critério abaixo
+# não depende de saber quais são. (A primeira versão deste comentário atribuía as
+# interfaces ao iCloud Private Relay; é impreciso — a conta nem tem iCloud+, e a
+# opção está desabilitada. O que importa é a ausência de IPv4.) Por isso:
 #
 #   - `scutil --nwi` não serve: hoje responde só `en0`.
 #   - `ipconfig getifaddr utunN` não serve: responde vazio para todas.

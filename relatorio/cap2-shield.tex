@@ -1,0 +1,256 @@
+\chapter{Políticas de bloqueio com o Shield}
+\label{cap:shield}
+
+Este capítulo documenta a configuração das políticas de filtragem de conteúdo e
+a validação de que elas atuam \emph{apenas} quando o túnel está estabelecido.
+
+\section{A política configurada}
+
+O CloudConnexa aplica filtragem por meio de \emph{Shield Policies}. A política
+\texttt{Default Policy} já cobre automaticamente o único grupo de usuários do
+ambiente, de modo que não foi necessário criar política adicional nem consumir
+um dos \emph{Access Groups} disponíveis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-7/00-shield-politica-resumo.png}
+\caption{Estado consolidado da política: 43 categorias monitoradas, 3
+bloqueadas, lista de bloqueio com 3 domínios, aplicada a 1 grupo de usuários.}
+\label{fig:shield-resumo}
+\end{figure}
+
+\subsection{Bloqueio por categoria}
+
+O \texttt{Domain Filtering} atua na camada de DNS e classifica domínios em 43
+categorias. Foram bloqueadas três, todas de risco:
+
+\begin{itemize}[leftmargin=*]
+	\item \textbf{Social Networks} --- redes sociais;
+	\item \textbf{Gambling} --- sites de aposta;
+	\item \textbf{Games} --- jogos.
+\end{itemize}
+
+As demais 40 permanecem em modo de monitoração, o que preserva o registro de
+eventos sem impedir a navegação --- útil para a auditoria do
+Capítulo~\ref{cap:logs}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-7/00c-categorias-bloqueadas.png}
+\caption{As três categorias bloqueadas, destacadas em verde. O restante das
+categorias permanece em monitoração.}
+\label{fig:categorias}
+\end{figure}
+
+\subsection{Bloqueio explícito por domínio}
+
+Independentemente da categoria, a \texttt{Domain Block List} impede o acesso aos
+domínios nela listados. A própria interface esclarece que a lista tem
+precedência: \emph{``Domains on this list are always blocked, regardless of
+their category.''}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-7/00d-domain-block-list.png}
+\caption{Lista de bloqueio com os três domínios exigidos. A lista cobre
+subdomínios automaticamente.}
+\label{fig:blocklist}
+\end{figure}
+
+\subsection{Inspeção de tráfego}
+
+O \texttt{Traffic Filtering} é o componente de detecção e prevenção de intrusão.
+Ele foi configurado no preset \textbf{Critical \& High (IPS)}, que bloqueia
+\emph{malware}, \emph{ransomware}, atividade de intrusão, negação de serviço,
+\emph{phishing} e vulnerabilidades de alta prioridade.
+
+A escolha merece justificativa. O preset mais permissivo, \texttt{Monitor Only},
+opera como IDS: registra e não bloqueia. O mais restritivo inclui severidade
+\emph{Medium}, que abrange categorias como Tor e \emph{adware} --- propensas a
+falso positivo. O nível intermediário entrega prevenção efetiva sobre as ameaças
+graves sem o custo operacional do excesso de bloqueio.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-7/00f-traffic-filtering-ips.png}
+\caption{\texttt{Traffic Filtering} ativo no preset \textbf{Critical \& High
+(IPS)}: 9 categorias monitoradas, 6 bloqueadas.}
+\label{fig:ips}
+\end{figure}
+
+\section{O mecanismo: sumidouro, não negação}
+
+Convém registrar como o bloqueio é implementado, porque isso condiciona o modo
+de verificá-lo. O CloudConnexa \textbf{não responde \texttt{NXDOMAIN}} para um
+domínio bloqueado. Ele responde com um endereço de \emph{sumidouro}
+(\emph{sinkhole}) na faixa \texttt{100.64.0.0/10}: o nome resolve normalmente,
+mas para um destino que não serve o conteúdo.
+
+A consequência prática é que a verificação não pode se basear no \emph{status}
+da resposta DNS --- ele é \texttt{NOERROR} em ambos os casos. É preciso comparar
+o \emph{endereço} devolvido.
+
+\section{O desenho do teste}
+
+Três decisões metodológicas governam esta seção.
+
+\textbf{Alvos distintos por mecanismo.} Como as categorias e a lista de bloqueio
+se sobrepõem --- \texttt{facebook.com} está coberto pelas duas ---, foi
+escolhido um alvo exclusivo de cada mecanismo: \texttt{bet365.com} é bloqueado
+apenas pela categoria \emph{Gambling}, e \texttt{x.com} apenas por
+\emph{Social Networks}.
+
+\textbf{Domínio de controle.} \texttt{upf.br} não está sob nenhuma regra e deve
+responder em todos os cenários. Sem ele, um bloqueio generalizado seria
+indistinguível de uma falha de rede.
+
+\textbf{Limpeza de cache.} A própria interface adverte que o bloqueio
+\emph{``may not apply immediately to domains that were previously visited
+because of local caching''}. Todas as coletas foram precedidas de
+\texttt{dscacheutil -flushcache} e reinício do \texttt{mDNSResponder}.
+
+\section{Resultado: com e sem o túnel}
+
+As duas coletas abaixo foram executadas com os mesmos comandos, com a política
+inalterada no console. A única variável trocada foi a conexão do túnel.
+
+\begin{table}[H]
+\centering
+\caption{Resolução e alcance HTTP, com e sem o túnel estabelecido}
+\label{tab:shield}
+\footnotesize
+\begin{tabular}{lllcc}
+\toprule
+& \multicolumn{2}{c}{\textbf{Com o túnel ativo}} & \multicolumn{2}{c}{\textbf{Sem o túnel}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Domínio} & \textbf{Endereço A} & \textbf{HTTP} & \textbf{Endereço A} & \textbf{HTTP} \\
+\midrule
+\texttt{facebook.com}  & \texttt{100.81.193.209} & 000 & \texttt{157.240.226.35}  & 301 \\
+\texttt{instagram.com} & \texttt{100.92.103.115} & 000 & \texttt{157.240.226.174} & 301 \\
+\texttt{tiktok.com}    & \texttt{100.80.37.212}  & 000 & \texttt{2.16.197.46}     & 301 \\
+\texttt{bet365.com}    & \texttt{100.84.86.131}  & 000 & \texttt{5.226.179.10}    & 301 \\
+\texttt{x.com}         & \texttt{100.89.226.163} & 000 & \texttt{172.66.0.227}    & 200 \\
+\midrule
+\textbf{\texttt{upf.br}} & \texttt{20.157.222.42} & 301 & \texttt{20.157.222.42} & 301 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Os valores de HTTP referem-se a conexões por IPv4
+(\texttt{curl -4 -m 6}); \texttt{000} indica ausência de resposta. As coletas
+completas estão em \texttt{evidencias/shield/}.
+
+Três leituras:
+
+\begin{enumerate}[leftmargin=*]
+	\item \textbf{Com o túnel}, os cinco domínios sob regra resolvem para a faixa
+	      de sumidouro e não respondem. O controle resolve para seu endereço real
+	      e responde.
+	\item \textbf{Sem o túnel}, nenhum endereço de sumidouro aparece. Os seis
+	      domínios resolvem real e respondem --- inclusive os três da lista de
+	      bloqueio.
+	\item \textbf{O resolvedor da WPC deixa de existir} quando o túnel cai:
+	      \texttt{dig @100.96.1.1} não obtém resposta. É isso que torna a
+	      filtragem uma propriedade do túnel, e não do dispositivo.
+\end{enumerate}
+
+Antes de habilitar a política, uma coleta de linha de base registrou que o mesmo
+resolvedor \texttt{100.96.1.1} devolvia os endereços reais para os seis domínios.
+A comparação entre essa linha de base e a tabela acima isola a variável de forma
+ainda mais estrita: mesmo resolvedor, mesmo túnel, apenas a política mudou.
+
+\section{Uma limitação encontrada: a filtragem alcança apenas IPv4}
+
+Durante a verificação, \texttt{facebook.com} e \texttt{instagram.com}
+continuaram acessíveis mesmo com o túnel ativo e o registro \texttt{A} desviado
+para o sumidouro. A investigação apontou a causa: \textbf{o
+\texttt{Domain Filtering} desvia apenas o registro \texttt{A}; o registro
+\texttt{AAAA} passa intacto}.
+
+\begin{table}[H]
+\centering
+\caption{Resolução por família de endereço, com o túnel ativo}
+\label{tab:ipv6}
+\footnotesize
+\begin{tabular}{llcc}
+\toprule
+\textbf{Domínio} & \textbf{AAAA devolvido pela WPC} & \texttt{curl -4} & \texttt{curl -6} \\
+\midrule
+\texttt{facebook.com}  & \texttt{2a03:2880:f355:1:face:b00c:0:25de}  & 000 & \textbf{301} \\
+\texttt{instagram.com} & \texttt{2a03:2880:f355:22:face:b00c:0:4420} & 000 & \textbf{301} \\
+\texttt{tiktok.com}    & (não publica AAAA)                          & 000 & 000 \\
+\texttt{bet365.com}    & (não publica AAAA)                          & 000 & 000 \\
+\texttt{x.com}         & (não publica AAAA)                          & 000 & 000 \\
+\midrule
+\textbf{\texttt{upf.br}} & (não publica AAAA) & 301 & 301 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os endereços IPv6 devolvidos são os reais da Meta --- o prefixo
+\texttt{face:b00c} é o endereço de vaidade da empresa ---, e os cabeçalhos de
+resposta obtidos com \texttt{curl -6} incluem \texttt{x-fb-debug} e
+\texttt{x-fb-connection-quality}, emitidos pela própria infraestrutura do
+destino. Não se trata de cache nem de erro de medição.
+
+O controle é o que torna a conclusão segura: \texttt{upf.br} responde \texttt{301}
+tanto em IPv4 quanto em IPv6, o que demonstra que o caminho IPv6 estava
+funcional para todos os destinos. Os domínios sem registro \texttt{AAAA}
+permanecem integralmente bloqueados.
+
+\textbf{A conclusão é incômoda e deve ser declarada:} a eficácia do bloqueio por
+DNS, neste produto, depende de o destino não publicar IPv6 --- o que é uma
+propriedade do alvo, não da política. Um controle de segurança cuja cobertura
+varia conforme o alvo não é um controle confiável isoladamente.
+
+A mitigação adequada não é desabilitar IPv6 no cliente, o que apenas mascara o
+problema. É reconhecer que a filtragem por DNS pertence a uma camada de
+\emph{redução de ruído} e não de contenção, e que a contenção efetiva depende do
+controle de rota --- no caso deste ambiente, da decisão de \emph{split tunnel}
+discutida na Seção~\ref{sec:split}.
+
+\section{Por que a filtragem alcança a navegação comum}
+\label{sec:split}
+
+O grupo \texttt{Default} opera em \texttt{Internet Access: Split Tunnel On}, o
+que significa que apenas o tráfego destinado à WPC entra no túnel. Seria natural
+supor que, nesse modo, a navegação comum escaparia do Shield.
+
+Não é o que ocorre, e a razão está na ordem dos resolvedores:
+
+\begin{terminal}
+resolver \#1   nameserver[0] : 100.96.1.1     if\_index : 32 (utun8)   order : 104000
+resolver \#2   nameserver[0] : 2804:1354:...  if\_index : 15 (en0)     order : 200000
+\end{terminal}
+
+O resolvedor publicado pelo túnel tem precedência sobre o da rede local. Toda
+consulta do sistema --- não apenas as destinadas à WPC --- passa pelo
+\texttt{100.96.1.1}. É por isso que o \texttt{Domain Filtering} alcança a
+navegação comum sem que tenha sido necessário converter o grupo para
+\emph{full tunnel}.
+
+O \texttt{Traffic Filtering}, por outro lado, declara inspecionar apenas
+\emph{tunneled traffic}. Em \emph{split tunnel}, portanto, ele não observa a
+navegação comum --- apenas o tráfego interno da WPC. A distinção entre os dois
+componentes é relevante: um atua no nome, antes da rota; o outro atua no pacote,
+dentro do túnel.
+
+\section{O registro dos bloqueios}
+
+Cada bloqueio gera evento em \texttt{Shield → Metrics}, com indicação da regra
+que o produziu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-7/01-shield-eventos-bloqueados.png}
+\caption{Eventos bloqueados nas últimas 24 horas, discriminados por regra:
+11 pela lista de bloqueio, 5 pela categoria \emph{Social Networks} e 2 pela
+categoria \emph{Gambling}.}
+\label{fig:shield-eventos}
+\end{figure}
+
+Esta figura resolve a ambiguidade levantada na Seção anterior. Pela resposta DNS
+não é possível saber se \texttt{facebook.com} foi bloqueado pela lista ou pela
+categoria --- ambas se aplicam. O registro distingue: a lista respondeu por 11
+dos 18 eventos, e as categorias pelos 7 restantes. O que o DNS não separa, a
+auditoria separa --- e esse é o elo com o Capítulo~\ref{cap:logs}.

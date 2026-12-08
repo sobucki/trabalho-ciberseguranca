@@ -1,0 +1,294 @@
+\chapter{A aplicação e a prova de isolamento}
+\label{cap:isolamento}
+
+Este capítulo descreve o ativo crítico e demonstra que ele aceita conexão
+\emph{apenas} pelo endereço privado atribuído pelo túnel.
+
+\section{A aplicação escolhida}
+
+O ativo crítico é o \texttt{gym-app}, uma aplicação de acompanhamento de treinos
+desenvolvida em disciplina anterior --- possibilidade expressamente prevista no
+enunciado. A pilha é dividida em dois contêineres:
+
+\begin{itemize}[leftmargin=*]
+	\item \textbf{\texttt{api}} --- backend em Express 5 sobre TypeScript,
+	      executando em \texttt{node:24-alpine} com usuário sem privilégio e
+	      \textbf{sem porta publicada}. Só é alcançável pelo \emph{nginx}, através
+	      da rede interna do \emph{compose}.
+	\item \textbf{\texttt{web}} --- interface compilada, servida por \emph{nginx},
+	      que também encaminha \texttt{/api} para o backend.
+\end{itemize}
+
+A decisão de encaminhar a API pelo mesmo \emph{nginx} dá \textbf{origem única}
+--- front-end e API no mesmo endereço e porta. Isso dispensa CORS e, mais
+importante para este trabalho, deixa \textbf{uma única superfície} para vincular
+a um endereço e para demonstrar.
+
+A camada de dados foi convertida para um armazém SQLite local, de modo que a
+demonstração não depende de serviço de terceiros no momento em que não pode
+falhar.
+
+\section{Onde mora o controle de ``apenas pelo túnel''}
+
+Um achado da fase de empacotamento reorientou o projeto. No macOS, o Docker
+executa dentro de uma máquina virtual, e \textbf{o contêiner não enxerga as
+interfaces \texttt{utun} do \emph{host}}. Em consequência, a restrição de
+endereço deixa de ser responsabilidade do \texttt{listen()} da aplicação e passa
+a ser da \emph{publicação de porta} do Docker.
+
+Isso importa porque o comportamento padrão do Docker é o oposto do que este
+trabalho precisa: \texttt{-p 8443:80} publica em \texttt{0.0.0.0}, isto é, em
+todas as interfaces. A configuração foi escrita para tornar o endereço
+explícito, com o \emph{loopback} como padrão seguro:
+
+\begin{terminal}
+ports:
+  - "\$\{PUBLISH\_IP:-127.0.0.1\}:\$\{PUBLISH\_PORT:-8443\}:80"
+\end{terminal}
+
+Na operação, \texttt{PUBLISH\_IP} recebe o endereço do túnel. Nenhum
+esquecimento consegue expor o serviço na rede local, porque o padrão não é
+promíscuo.
+
+\section{O método: por que um canário}
+
+Uma conexão recusada, isoladamente, não prova isolamento. Ela é igualmente
+compatível com três explicações:
+
+\begin{enumerate}[leftmargin=*]
+	\item a aplicação está vinculada apenas ao endereço pretendido --- o que se
+	      quer demonstrar;
+	\item o roteador isola os clientes da rede sem fio entre si;
+	\item o macOS negou ao terminal a permissão de Rede Local.
+\end{enumerate}
+
+O \textbf{canário} separa as três. É um segundo serviço, deliberadamente aberto
+em \texttt{0.0.0.0} numa porta alta aleatória, testado \emph{no mesmo instante e
+pelo mesmo caminho} que a aplicação. Se o canário responde pela rede local e a
+aplicação não, as hipóteses (2) e (3) estão descartadas e resta o vínculo de
+endereço.
+
+O canário é derrubado ao fim de cada coleta, inclusive se o processo for
+interrompido. Todas as coletas foram geradas pelo mesmo
+\texttt{scripts/evidencia-isolamento.sh}, que escreve o próprio veredito e
+registra o \texttt{lsof} e o inventário das interfaces.
+
+\section{Par de bancada, sem o túnel}
+
+A primeira dupla de coletas estabelece que a recusa pela rede local vem do
+vínculo de endereço, e não da rede. Mesma pilha, mesma rede, 27 segundos de
+intervalo, variando apenas \texttt{PUBLISH\_IP}:
+
+\begin{table}[H]
+\centering
+\caption{Par de bancada --- sem VPN, variando apenas o endereço de publicação}
+\label{tab:bancada}
+\footnotesize
+\begin{tabular}{llcc}
+\toprule
+\textbf{Coleta} & \texttt{PUBLISH\_IP} & \textbf{\emph{loopback}} & \textbf{rede local} \\
+\midrule
+\texttt{2026-11-26\_193303} & \texttt{127.0.0.1} & 200 & \textbf{000} \\
+\texttt{2026-11-26\_193330} & \texttt{0.0.0.0}   & 200 & \textbf{200} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A segunda linha é o \textbf{controle negativo}: prova que o \texttt{000} da
+primeira não foi acidente de rede, porque a mesma rede entregou \texttt{200}
+assim que o vínculo permitiu. Em ambas as coletas o canário respondeu
+\texttt{200} pela rede local.
+
+\section{Par de túnel, com a VPN ativa}
+
+A segunda dupla é a que sustenta o capítulo. Em ambas as coletas a interface
+\texttt{utun6} aparece com o endereço \texttt{100.96.1.4} e é identificada como
+o túnel do CloudConnexa --- ou seja, \textbf{a VPN estava ativa nas duas}.
+
+\begin{table}[H]
+\centering
+\caption{Par de túnel --- com VPN, variando apenas o endereço de publicação}
+\label{tab:tunel}
+\footnotesize
+\begin{tabular}{llccc l}
+\toprule
+\textbf{Coleta} & \texttt{PUBLISH\_IP} & \textbf{\emph{loopback}} & \textbf{rede local} & \textbf{túnel} & \texttt{lsof} \\
+\midrule
+\texttt{...\_211626} & \texttt{127.0.0.1}    & 200 & 000 & \textbf{000} & \texttt{127.0.0.1:8443} \\
+\texttt{...\_211650} & \texttt{100.96.1.4}   & 000 & 000 & \textbf{200} & \texttt{100.96.1.4:8443} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A primeira linha é o achado menos óbvio de todo o trabalho e merece ser
+enunciada com clareza:
+
+\begin{quote}
+\textbf{A máquina estava dentro da VPN e a aplicação continuava inalcançável
+pelo túnel.}
+\end{quote}
+
+Estar conectado não expõe nada. Quem decide a superfície é o endereço em que o
+processo escuta, não a existência da conexão. É um resultado que contraria a
+intuição comum de que ``entrar na VPN'' aproxima automaticamente os serviços.
+
+A segunda linha é o estado final pretendido: a aplicação responde por
+\textbf{um único endereço}, o do túnel, e recusa em todos os outros ---
+inclusive no \emph{loopback} da própria máquina que a hospeda. O \texttt{lsof}
+confirma o que o sistema enxerga:
+
+\begin{terminal}
+COMMAND    PID    USER   FD   TYPE   DEVICE  NODE NAME
+com.docke 8575 sobucki   66u  IPv4   0xe73f...  TCP 100.96.1.4:8443 (LISTEN)
+\end{terminal}
+
+\subsection{Por que não existe uma tabela com as três linhas verdes}
+
+Seria natural esperar, como prova final, uma única tabela em que o
+\emph{loopback} responde, a rede local recusa e o túnel responde. Essa tabela
+não se sustenta, e o motivo é instrutivo: quando o Docker publica em
+\texttt{100.96.1.4}, ele vincula \textbf{somente} esse endereço, e
+\texttt{127.0.0.1:8443} deixa de existir.
+
+Seria possível forçá-la publicando em dois endereços --- mas aí o serviço
+passaria a ter duas superfícies publicadas, exatamente o que a arquitetura
+evita. O par de coletas diz o mesmo com mais rigor e sem abrir superfície extra:
+em vez de uma fotografia, um antes e depois em que a única variável é o vínculo.
+
+\section{O socket zumbi}
+
+Um comportamento descoberto durante a construção merece registro, porque tem
+consequência operacional. Se a VPN cair com a aplicação no ar, \textbf{o
+\emph{socket} de escuta não morre e não emite erro}. O \texttt{lsof} continua
+exibindo \texttt{LISTEN} num endereço que já não existe, e a aplicação parece
+saudável enquanto está inalcançável.
+
+Supervisão baseada em ``o processo está vivo?'' não detecta isso. O que detecta
+é comparar o endereço vinculado com o endereço atual do túnel --- função do
+\texttt{scripts/tunel.sh --bind}. E não é hipótese: o \texttt{Connection
+Timeout} da WPC é de 24 horas, de modo que a sessão cai sozinha por
+configuração, não por acidente.
+
+\section{A travessia entre dispositivos}
+
+As coletas acima comprovam o vínculo de endereço, mas o teste do túnel nelas é
+um \texttt{curl} da máquina para o seu próprio endereço --- o que não demonstra
+que \emph{outro} dispositivo alcança o ativo. Essa prova é apresentada a seguir,
+e também na forma de um par, desta vez variando a VPN em vez do vínculo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-3/01-app-pelo-tunel.png}
+\caption{Usuário2, no Mac mini (\texttt{100.96.1.3}): à direita o cliente
+conectado, à esquerda a aplicação servida em \texttt{100.96.1.4:8443}.}
+\label{fig:macmini}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{etapa-3/01b-app-pelo-tunel-iphone.png}
+\caption{Usuário1, no iPhone (\texttt{100.96.1.2}), \textbf{em 5G}. A aplicação
+responde pelo endereço de túnel do administrador.}
+\label{fig:iphone}
+\end{figure}
+
+A captura do iPhone é a mais forte das duas. Em 5G, o pacote sai pela operadora
+e atravessa a internet até o \emph{gateway} do CloudConnexa antes de retornar
+pelo túnel. Não cabe alegar rede local compartilhada com o \emph{host}.
+
+\subsection{O controle negativo}
+
+Quinze minutos depois, no mesmo aparelho e na mesma operadora, com o cliente VPN
+desconectado:
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.45\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-3/02-app-sem-tunel-iphone.png}
+\end{minipage}\hfill
+\begin{minipage}{0.45\textwidth}
+	\centering
+	\includegraphics[width=\textwidth]{etapa-3/02b-vpn-desconectada-iphone.png}
+\end{minipage}
+\caption{À esquerda, a mesma URL falhando com \texttt{ERR\_INTERNET\_DISCONNECTED};
+à direita, o OpenVPN Connect em \texttt{DISCONNECTED} no mesmo instante.}
+\label{fig:semtunel}
+\end{figure}
+
+Duas observações sobre essa falha. A primeira: o aparelho \textbf{tinha} sinal
+--- a barra de status da própria captura mostra 5G e antena cheia. A faixa
+\texttt{100.96.0.0/11} só tem rota através da interface do túnel; sem ela, o
+sistema responde ``rede inalcançável'' de imediato, e o navegador traduz isso
+para a mensagem genérica. A captura refuta sozinha a leitura de que o celular
+estaria sem internet.
+
+A segunda: a figura do cliente VPN existe porque o navegador em tela cheia não
+exibe o indicador de VPN na barra de status. Sem ela, restaria a dúvida sobre o
+estado da conexão no momento da falha.
+
+\subsection{Por que a travessia funciona sem regra explícita}
+
+A topologia da WPC é \texttt{Full Mesh}, e a própria interface do console
+declara: \emph{``Full Mesh disables Access groups and allows full access between
+all connected resources.''} É isso que permite a \texttt{100.96.1.2} e
+\texttt{100.96.1.3} alcançarem \texttt{100.96.1.4} sem que nenhum
+\emph{Access Group} tenha sido configurado --- e é a razão pela qual a topologia
+não deve ser alterada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{etapa-3/01c-tres-dispositivos-online.png}
+\caption{Os três dispositivos conectados no mesmo momento, um por usuário, todos
+na região São Paulo.}
+\label{fig:tresdisp}
+\end{figure}
+
+\section{A segurança da própria aplicação}
+
+O enunciado trata a aplicação como o ativo a proteger, com os controles
+residindo na rede e na identidade. Ainda assim, a aplicação foi endurecida, e o
+estado anterior foi preservado no repositório para permitir comparação. Entre os
+resultados verificados por fora, contra a pilha em execução:
+
+\begin{table}[H]
+\centering
+\caption{Comportamento da aplicação antes e depois do endurecimento}
+\label{tab:app}
+\footnotesize
+\begin{tabular}{p{5.2cm}p{3.6cm}p{3.6cm}}
+\toprule
+\textbf{Teste} & \textbf{Antes} & \textbf{Depois} \\
+\midrule
+\texttt{GET /api/students} sem credencial & \texttt{500} com exceção & \textbf{\texttt{401}} \\
+Cabeçalhos de resposta & \texttt{X-Powered-By}, CORS aberto & ambos ausentes; CSP e \texttt{nosniff} \\
+Aluno solicita ficha alheia & --- & \textbf{\texttt{404}} \\
+Seis tentativas de senha errada & --- & \texttt{429} com \texttt{Retry-After} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A escolha de responder \texttt{404}, e não \texttt{403}, quando um aluno
+solicita ficha alheia é deliberada: \texttt{403} confirmaria a existência do
+registro.
+
+Vale uma ressalva honesta: a validação de formato ocorre \emph{antes} da
+autorização. Um aluno que envie corpo inválido recebe \texttt{400} indicando o
+campo faltante, e só com corpo válido alcança o \texttt{403} --- de modo que
+quem não pode escrever ainda consegue mapear o esquema. É um desvio pequeno do
+princípio do menor privilégio, e está registrado como tal.
+
+Esse endurecimento não é exigência do enunciado, mas é o que dá substância à
+Reflexão Final: a VPN controla \emph{como chegar}, não \emph{quem pode ler o
+quê}.
+
+\section{Transporte}
+
+A aplicação é servida em HTTP simples dentro do túnel, e o \emph{cookie} de
+sessão não possui o atributo \texttt{Secure}. A decisão é coerente com o escopo
+--- a confidencialidade do transporte é fornecida pelo túnel OpenVPN, e o
+serviço não possui superfície fora dele.
+
+O limite dessa escolha deve ser declarado: quem termina o túnel enxerga o
+tráfego em claro. Em um ambiente com múltiplos administradores de rede, ou com
+requisito de sigilo fim a fim, seria necessário TLS também na aplicação.

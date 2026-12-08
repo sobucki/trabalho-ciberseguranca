@@ -1,0 +1,47 @@
+MESMAS CONSULTAS, SEM O TUNEL — 08/12/2026 15:01:21 -0300
+
+Par da coleta anterior. A politica do Shield NAO foi alterada:
+continua com as mesmas categorias e a mesma block list. A unica
+variavel trocada foi o tunel, que foi desconectado.
+
+ESTADO DO TUNEL
+  sem tunel do CloudConnexa nesta maquina
+  Resolvedor do sistema agora: 2804:1354:ffff:ffe8::228 2804:1354:ffff:fff0::228 192.168.18.1 
+
+1) O RESOLVEDOR DA WPC DEIXA DE EXISTIR
+
+  dig @100.96.1.1 facebook.com -> sem resposta (o resolvedor so existe dentro do tunel)
+
+2) RESOLUCAO PELO RESOLVEDOR DO SISTEMA
+
+  dominio         A (IPv4)           AAAA (IPv6)                             
+  --------------- ------------------ ----------------------------------------
+  facebook.com    157.240.226.35     2a03:2880:f148:181:face:b00c:0:25de     
+  instagram.com   157.240.226.174    2a03:2880:f248:1e5:face:b00c:0:4420     
+  tiktok.com      2.16.197.46                                                
+  bet365.com      5.226.179.10                                               
+  x.com           172.66.0.227                                               
+  upf.br          20.157.222.42                                              
+
+3) ALCANCE HTTP  (curl -m 6; 000 = sem resposta)
+
+  dominio         curl -4  curl -6  regra que NAO se aplica aqui
+  --------------- -------- -------- -----------------------------
+  facebook.com    301      301      block list + categoria
+  instagram.com   301      301      block list + categoria
+  tiktok.com      301      301      block list + categoria
+  bet365.com      301      301      categoria Gambling
+  x.com           200      200      categoria Social Networks
+  upf.br          301      301      CONTROLE
+
+4) LEITURA
+
+  Nenhum endereco de sumidouro aparece. Os seis dominios resolvem para
+  seus enderecos reais e respondem em HTTP, inclusive os tres da block
+  list e os dois cobertos por categoria.
+
+  A politica continua configurada no console. O que mudou foi o
+  caminho: sem o tunel, as consultas deixam de passar pelo resolvedor
+  da WPC e o Shield nao tem onde atuar. A filtragem e, portanto,
+  propriedade do tunel - que e exatamente o que o enunciado pede
+  para demonstrar.
