@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.17)  9 DEC 2026 14:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.17)  9 DEC 2026 14:54
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1101,7 +1101,7 @@ Package rerunfilecheck Info: File `relatorio-v2.out' has not changed.
  ) 
 Here is how much of TeX's memory you used:
  26436 strings out of 467525
- 498832 string characters out of 5418981
+ 498834 string characters out of 5418981
  924894 words of memory out of 5000000
  54731 multiletter control sequences out of 15000+600000
  711121 words of font info for 162 fonts, out of 8000000 for 9000
@@ -1117,7 +1117,7 @@ fb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmri9.pfb></usr/lo
 cal/texlive/2026/texmf-dist/fonts/type1/public/lm/lmssbx10.pfb></usr/local/texl
 ive/2026/texmf-dist/fonts/type1/public/lm/lmtt10.pfb></usr/local/texlive/2026/t
 exmf-dist/fonts/type1/public/lm/lmtt9.pfb>
-Output written on relatorio-v2.pdf (10 pages, 8358673 bytes).
+Output written on relatorio-v2.pdf (10 pages, 8358349 bytes).
 PDF statistics:
  225 PDF objects out of 1000 (max. 8388607)
  163 compressed objects within 2 object streams

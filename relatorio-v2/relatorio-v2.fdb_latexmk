@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796838760.41496 "relatorio-v2.tex" "relatorio-v2.pdf" "relatorio-v2" 1796838762.81341 0
+["pdflatex"] 1796838869.53705 "relatorio-v2.tex" "relatorio-v2.pdf" "relatorio-v2" 1796838872.04395 0
   "../capturas/etapa-2/00b3-admin-2sv-google.png" 1795744428.10441 372229 e0c1d5cf735bd27f0255d97ee977b95e ""
   "../capturas/etapa-2/02-2fa-ligado.png" 1795735577.00301 450238 b958717029d5cd34441ca8dfa8583be1 ""
   "../capturas/etapa-2/04-mfa-no-connect.png" 1795737617.04942 509750 bc146852faff682c331afcdbecd98603 ""
@@ -209,10 +209,10 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1794948523 5573038 b99aad5e4898a9034e953632f940512b ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1794948498 3636778 018503f4ea28a3a3e591d5f5c1c2944e ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
-  "relatorio-v2.aux" 1796838762.7285 4376 e6e7417f315f5c0d2a67527c25610698 "pdflatex"
-  "relatorio-v2.out" 1796838762.72935 2426 a5f04ed7ec71f4e98ece93329966c285 "pdflatex"
-  "relatorio-v2.tex" 1796838751.98424 16777 f74c6c94e74bc76104b57468606ba0c3 ""
-  "relatorio-v2.toc" 1796838762.72951 986 2fd74a676dd40ef40d2656776df8903b "pdflatex"
+  "relatorio-v2.aux" 1796838871.95197 4376 e6e7417f315f5c0d2a67527c25610698 "pdflatex"
+  "relatorio-v2.out" 1796838871.95285 2426 a5f04ed7ec71f4e98ece93329966c285 "pdflatex"
+  "relatorio-v2.tex" 1796838864.70785 16687 e1a85e4ba64cbedf450319067e23d80f ""
+  "relatorio-v2.toc" 1796838871.95302 986 2fd74a676dd40ef40d2656776df8903b "pdflatex"
   (generated)
   "relatorio-v2.aux"
   "relatorio-v2.log"
