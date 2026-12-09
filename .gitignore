@@ -31,3 +31,5 @@ relatorio/*.fls
 relatorio/*.fdb_latexmk
 relatorio/*.synctex.gz
 relatorio/relatorio.pdf
+
+docs/

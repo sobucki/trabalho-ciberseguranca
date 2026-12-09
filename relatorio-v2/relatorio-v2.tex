@@ -18,9 +18,9 @@
 \titleformat{\subsection}{\large\sffamily\bfseries}{}{0pt}{}
 \titlespacing*{\section}{0pt}{0pt}{7pt}
 \titlespacing*{\subsection}{0pt}{8pt}{2pt}
-\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=period,skip=4pt}
+\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=period,skip=6pt}
 \newcommand{\recorte}[3]{\adjincludegraphics[trim={#1},clip,width=#2]{#3}}
-\newcommand{\painel}[3]{\begin{minipage}[t]{#1}\centering\vspace{0pt}#2\par\vspace{1pt}{\small #3\par}\end{minipage}}
+\newcommand{\painel}[3]{\begin{minipage}[t]{#1}\centering\vspace{0pt}#2\par\vspace{3pt}{\small #3\par}\end{minipage}}
 \newcommand{\foto}[2]{\includegraphics[width=#1]{#2}}
 \newcommand{\legenda}[1]{\captionof{figure}{#1}}
 \newcommand{\ip}[1]{\texttt{#1}}
@@ -41,7 +41,12 @@ Passo Fundo\\Dezembro de 2026
 \end{titlepage}
 \setcounter{page}{2}
 
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
 \section*{Diagrama da arquitetura}
+\addcontentsline{toc}{section}{Diagrama da arquitetura}
 O MacBook Pro do administrador hospeda o \texttt{gym-app}, uma aplicação de acompanhamento de treinos. O iPhone e o Mac mini acessam a aplicação pelo endereço que o OpenVPN CloudConnexa atribuiu ao MacBook. Os três dispositivos pertencem à mesma rede privada (WPC), configurada em topologia \textit{Full Mesh}.
 
 \begin{center}
@@ -81,11 +86,11 @@ As contas dos membros usam senha e um código temporário (TOTP) gerado pelo aut
 \recorte{.22\width{} .13\height{} .045\width{} .57\height}{.9\linewidth}{etapa-2/02-2fa-ligado.png}
 \legenda{Política das contas locais. O segundo fator está ativo e a opção de confiar no dispositivo está desativada.}
 
-\medskip
+\vspace{13pt}
 \recorte{.09\width{} .14\height{} .09\width{} .23\height}{.79\linewidth}{etapa-2/00b3-admin-2sv-google.png}
 \legenda{Desafio do Google durante o acesso do administrador ao console em janela anônima.}
 
-\medskip
+\vspace{13pt}
 \painel{.70\linewidth}{\recorte{.15\width{} .27\height{} .015\width{} .12\height}{\linewidth}{etapa-2/04-mfa-no-connect.png}}{Mac mini · usuário 2}
 \hfill
 \painel{.24\linewidth}{\recorte{0pt .45\height{} 0pt 0pt}{\linewidth}{etapa-2/04c-mfa-no-connect-ios.png}}{iPhone · usuário 1}
@@ -99,17 +104,20 @@ O grupo aceita a autenticação anterior enquanto ela estiver válida (\textit{O
 Na \textit{Default Policy}, o filtro de domínios bloqueou três categorias: redes sociais (\textit{Social Networks}), apostas (\textit{Gambling}) e jogos (\textit{Games}). A lista explícita incluiu \texttt{facebook.com}, \texttt{instagram.com} e \texttt{tiktok.com}. Para o tráfego que passa pelo túnel, o IPS ficou no perfil \textit{Critical \& High}.
 
 \begin{center}
-\painel{.48\linewidth}{\recorte{.205\width{} .18\height{} .495\width{} .51\height}{\linewidth}{etapa-7/00c-categorias-bloqueadas.png}}{Categorias selecionadas}
-\hfill
-\painel{.48\linewidth}{\recorte{.205\width{} .20\height{} .495\width{} .49\height}{\linewidth}{etapa-7/00d-domain-block-list.png}}{Lista explícita de domínios}
+\recorte{.205\width{} .18\height{} .30\width{} .51\height}{.88\linewidth}{etapa-7/00c-categorias-bloqueadas.png}\par
+\vspace{3pt}{\small Categorias selecionadas\par}
+\vspace{9pt}
+\recorte{.205\width{} .20\height{} .05\width{} .49\height}{.88\linewidth}{etapa-7/00d-domain-block-list.png}\par
+\vspace{3pt}{\small Lista explícita de domínios\par}
 \legenda{Regras de DNS aplicadas ao grupo de usuários.}
-\medskip
+\vspace{13pt}
 \recorte{.202\width{} .735\height{} .097\width{} .211\height}{.93\linewidth}{etapa-7/00f-traffic-filtering-ips.png}\par
 \recorte{.202\width{} .085\height{} .097\width{} .742\height}{.93\linewidth}{etapa-7/00f-traffic-filtering-ips.png}
 \legenda{Perfil selecionado para prevenção de intrusões no tráfego tunelado.}
 \end{center}
 
 \subsection*{Teste de navegação em IPv4}
+\addcontentsline{toc}{subsection}{Teste de navegação em IPv4}
 Em 8 de dezembro, o teste manteve a política ativa e variou a conexão à VPN. Após a limpeza do cache DNS, o resolvedor da WPC devolveu endereços de bloqueio para os cinco domínios sujeitos às regras. A tabela registra o resultado HTTP de \texttt{curl -4} com limite de seis segundos. O código 301 indica que o servidor respondeu com um redirecionamento.
 
 \begin{center}
@@ -128,6 +136,7 @@ Em 8 de dezembro, o teste manteve a política ativa e variou a conexão à VPN. 
 
 \clearpage
 \subsection*{Navegação com e sem a VPN}
+\addcontentsline{toc}{subsection}{Navegação com e sem a VPN}
 Com o túnel ativo, o navegador registrou \texttt{ERR\_CONNECTION\_REFUSED} ao abrir o TikTok. Após a desconexão, o mesmo navegador carregou a página \texttt{/explore} do domínio. O bloqueio foi configurado para o domínio inteiro.
 
 \begin{center}
@@ -135,7 +144,7 @@ Com o túnel ativo, o navegador registrou \texttt{ERR\_CONNECTION\_REFUSED} ao a
 \hfill
 \painel{.49\linewidth}{\foto{\linewidth}{etapa-7/06-tiktok-sem-vpn.png}}{TikTok sem VPN}
 \legenda{O acesso a \texttt{tiktok.com} nas duas condições.}
-\medskip
+\vspace{13pt}
 
 \painel{.49\linewidth}{\recorte{0pt .11\height{} 0pt 0pt}{\linewidth}{etapa-7/04-x-com-vpn.png}}{\texttt{x.com} com VPN}
 \hfill
@@ -144,6 +153,7 @@ Com o túnel ativo, o navegador registrou \texttt{ERR\_CONNECTION\_REFUSED} ao a
 \end{center}
 
 \subsection*{Limite observado em IPv6}
+\addcontentsline{toc}{subsection}{Limite observado em IPv6}
 A WPC estava configurada para IPv4. Com a VPN ativa, as consultas DNS de \texttt{facebook.com} e \texttt{instagram.com} ainda retornaram endereços IPv6. Ao acessar esses endereços, \texttt{curl -6} recebeu HTTP 301 dos dois sites. Para esses domínios, o bloqueio funcionou no teste por IPv4 e deixou o acesso por IPv6 disponível.
 
 \clearpage
@@ -153,7 +163,7 @@ O \texttt{gym-app} permite ao professor cadastrar fichas de treino e ao aluno co
 ports:
   - "${PUBLISH_IP:-127.0.0.1}:${PUBLISH_PORT:-8443}:80"
 \end{verbatim}
-Em 26 de novembro, quatro coletas no MacBook compararam a resposta da aplicação por endereço. Na última, o comando \texttt{lsof} confirmou a escuta em \ip{100.96.1.4:8443}.
+Em 26 de novembro, quatro coletas no MacBook compararam a resposta da aplicação por endereço.\footnote{O código da aplicação, os scripts que produzem estas coletas e os arquivos brutos resultantes, com data, hora e fuso de cada execução, estão versionados em \url{https://github.com/sobucki/trabalho-ciberseguranca}. O repositório é privado; o acesso de leitura pode ser concedido mediante solicitação.} Na última, o comando \texttt{lsof} confirmou a escuta em \ip{100.96.1.4:8443}.
 
 \begin{center}
 \begin{tabular}{@{}llccc@{}}\toprule
@@ -169,21 +179,26 @@ O valor 000 indica que o cliente não recebeu resposta HTTP. Um serviço de cont
 A terceira linha merece atenção: a máquina estava conectada à VPN e a aplicação permanecia inalcançável pelo túnel. A conexão cria um caminho possível; quem decide se existe algo no fim dele é o endereço em que o serviço escuta. Com a porta publicada no endereço do túnel, a aplicação respondeu apenas por esse IP.
 
 \subsection*{Acesso a partir dos dois dispositivos}
+\addcontentsline{toc}{subsection}{Acesso a partir dos dois dispositivos}
 O usuário 2 abriu a tela de login pelo Mac mini. O usuário 1 acessou o mesmo endereço pelo iPhone em 5G e repetiu o teste depois de desconectar a VPN. O navegador deixou de carregar a aplicação.
 
 \begin{center}
-\painel{.53\linewidth}{\foto{\linewidth}{etapa-3/01-app-pelo-tunel.png}}{Mac mini, VPN ligada}
+\begin{minipage}{\linewidth}
+\centering
+\painel{.50\linewidth}{\foto{\linewidth}{etapa-3/01-app-pelo-tunel.png}}{Mac mini, VPN ligada}
 \hfill
-\painel{.18\linewidth}{\recorte{0pt .20\height{} 0pt 0pt}{\linewidth}{etapa-3/01b-app-pelo-tunel-iphone.png}}{iPhone, ligada}
+\painel{.17\linewidth}{\recorte{0pt .20\height{} 0pt 0pt}{\linewidth}{etapa-3/01b-app-pelo-tunel-iphone.png}}{iPhone, ligada}
 \hfill
-\painel{.18\linewidth}{\recorte{0pt .29\height{} 0pt 0pt}{\linewidth}{etapa-3/02-app-sem-tunel-iphone.png}\par
+\painel{.17\linewidth}{\recorte{0pt .29\height{} 0pt 0pt}{\linewidth}{etapa-3/02-app-sem-tunel-iphone.png}\par
 \recorte{0pt .73\height{} 0pt .07\height}{\linewidth}{etapa-3/02b-vpn-desconectada-iphone.png}}{iPhone, desligada}
 \legenda{Acesso a \ip{100.96.1.4:8443}. O OpenVPN Connect mostra a VPN desconectada no iPhone durante o último teste.}
+\end{minipage}
 \end{center}
 
 \clearpage
 \section{Logs e auditoria}
 \subsection*{Conexão dos usuários}
+\addcontentsline{toc}{subsection}{Conexão dos usuários}
 Em 26 de novembro, o \textit{Audit Log} registrou a inscrição do autenticador de \texttt{usuario1} às 23h44min13s UTC e o primeiro \textit{Client Login} um segundo depois. Às 23h44min18s, o console registrou a criação do dispositivo. O download do perfil ocorreu às 23h44min19s.
 
 \begin{center}
@@ -192,18 +207,20 @@ Em 26 de novembro, o \textit{Audit Log} registrou a inscrição do autenticador 
 \end{center}
 
 \subsection*{Falha de autenticação}
+\addcontentsline{toc}{subsection}{Falha de autenticação}
 Em 8 de dezembro, o usuário 1 informou a senha correta e um código TOTP incorreto no portal. O navegador exibiu \textit{Wrong verification code}. Às 19h15min07s UTC, o console registrou \textit{User Portal Login Failure} para esse usuário. Os campos exibidos identificam a conta, o grupo e a requisição. Como a causa real é conhecida de forma independente — o código do segundo fator —, verifica-se que o registro não a discrimina: uma senha incorreta produziria o mesmo tipo de evento. O que o registro preserva é a rastreabilidade, já que o endereço de origem e o identificador de requisição permitem correlacionar a tentativa.
 
 \begin{center}
 \recorte{.26\width{} .21\height{} 0pt .10\height}{.59\linewidth}{etapa-2/10b-falha-mfa-recusa.png}
 
-\smallskip
+\vspace{8pt}
 \recorte{.20\width{} .37\height{} .008\width{} .35\height}{.95\linewidth}{etapa-2/10c-falha-mfa-audit-log.png}
 \legenda{Recusa do segundo fator no portal e evento correspondente no registro de auditoria.}
 \end{center}
 
 \clearpage
 \subsection*{Eventos do Shield}
+\addcontentsline{toc}{subsection}{Eventos do Shield}
 O painel de métricas contabilizou 18 bloqueios na janela de 24 horas consultada em 8 de dezembro. A lista explícita respondeu por 11 ocorrências, a categoria \textit{Social Networks} por cinco e a categoria \textit{Gambling} por duas. O painel agrupa os eventos por regra. Uma consulta individual não pode ser associada a um domínio a partir dessa contagem.
 
 \begin{center}
@@ -213,6 +230,7 @@ O painel de métricas contabilizou 18 bloqueios na janela de 24 horas consultada
 
 \bigskip
 \section*{Reflexão final}
+\addcontentsline{toc}{section}{Reflexão final}
 Um aluno conectado à VPN consegue abrir o \texttt{gym-app}. Para consultar uma ficha, precisa também entrar na aplicação. No teste com o perfil de aluno, a API listou apenas a ficha do próprio usuário. Quando um professor tentou consultar a ficha de um aluno vinculado a outro professor, recebeu HTTP 404. Essa verificação por registro aplica ao projeto um princípio do modelo Zero Trust\footnote{NIST, \textit{Zero Trust Architecture}, SP 800-207, 2020. \url{https://doi.org/10.6028/NIST.SP.800-207}.}. A localização do usuário na rede, por si só, não lhe concede acesso aos dados de outro aluno.
 
 A defesa em profundidade começa na publicação da aplicação. O vínculo da porta ao endereço do túnel restringe por onde a aplicação pode ser alcançada. No ingresso de um membro na VPN, o MFA exige o código do autenticador além da senha. O IPS aplica as regras de prevenção ao tráfego que atravessa a rede privada. Já a decisão sobre quais fichas cada usuário pode consultar cabe à API, inclusive quando a conexão chega de um dispositivo autorizado.

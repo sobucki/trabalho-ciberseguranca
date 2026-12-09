@@ -1,0 +1,14 @@
+\babel@toc {brazil}{}\relax 
+\contentsline {section}{Diagrama da arquitetura}{3}{Doc-Start}%
+\contentsline {section}{\numberline {1}Organização e autenticação em dois fatores}{4}{section.1}%
+\contentsline {section}{\numberline {2}Políticas de bloqueio do Shield}{6}{section.2}%
+\contentsline {subsection}{Teste de navegação em IPv4}{6}{figure.7}%
+\contentsline {subsection}{Navegação com e sem a VPN}{7}{figure.7}%
+\contentsline {subsection}{Limite observado em IPv6}{7}{figure.9}%
+\contentsline {section}{\numberline {3}Aplicação e isolamento de rede}{8}{section.3}%
+\contentsline {subsection}{Acesso a partir dos dois dispositivos}{8}{section*.1}%
+\contentsline {section}{\numberline {4}Logs e auditoria}{9}{section.4}%
+\contentsline {subsection}{Conexão dos usuários}{9}{section*.2}%
+\contentsline {subsection}{Falha de autenticação}{9}{figure.11}%
+\contentsline {subsection}{Eventos do Shield}{10}{figure.12}%
+\contentsline {section}{Reflexão final}{10}{figure.13}%
