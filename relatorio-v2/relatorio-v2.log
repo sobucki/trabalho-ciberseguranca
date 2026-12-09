@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.17)  9 DEC 2026 14:54
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.17)  9 DEC 2026 15:02
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -945,8 +945,8 @@ n input line 96.
 
  <../capturas/etapa-2/02-2fa-ligado.png> <../capturas/etapa-2/00b3-admin-2sv-go
 ogle.png> <../capturas/etapa-2/04-mfa-no-connect.png> <../capturas/etapa-2/04c-
-mfa-no-connect-ios.png>] [5]
-<../capturas/etapa-7/00c-categorias-bloqueadas.png, id=111, 1517.67pt x 774.895
+mfa-no-connect-ios.png>]
+<../capturas/etapa-7/00c-categorias-bloqueadas.png, id=107, 1517.67pt x 774.895
 pt>
 File: ../capturas/etapa-7/00c-categorias-bloqueadas.png Graphic file (type png)
 
@@ -954,13 +954,13 @@ File: ../capturas/etapa-7/00c-categorias-bloqueadas.png Graphic file (type png)
 Package pdftex.def Info: ../capturas/etapa-7/00c-categorias-bloqueadas.png  use
 d on input line 107.
 (pdftex.def)             Requested size: 1517.6663pt x 774.89311pt.
-<../capturas/etapa-7/00d-domain-block-list.png, id=112, 1517.67pt x 774.895pt>
+<../capturas/etapa-7/00d-domain-block-list.png, id=108, 1517.67pt x 774.895pt>
 File: ../capturas/etapa-7/00d-domain-block-list.png Graphic file (type png)
 <use ../capturas/etapa-7/00d-domain-block-list.png>
 Package pdftex.def Info: ../capturas/etapa-7/00d-domain-block-list.png  used on
  input line 110.
 (pdftex.def)             Requested size: 1517.6663pt x 774.89311pt.
-<../capturas/etapa-7/00f-traffic-filtering-ips.png, id=113, 1517.67pt x 774.895
+<../capturas/etapa-7/00f-traffic-filtering-ips.png, id=109, 1517.67pt x 774.895
 pt>
 File: ../capturas/etapa-7/00f-traffic-filtering-ips.png Graphic file (type png)
 
@@ -974,36 +974,36 @@ File: ../capturas/etapa-7/00f-traffic-filtering-ips.png Graphic file (type png)
 Package pdftex.def Info: ../capturas/etapa-7/00f-traffic-filtering-ips.png  use
 d on input line 115.
 (pdftex.def)             Requested size: 1517.6663pt x 774.89311pt.
- [6
+ [5
 
  <../capturas/etapa-7/00c-categorias-bloqueadas.png> <../capturas/etapa-7/00d-d
 omain-block-list.png> <../capturas/etapa-7/00f-traffic-filtering-ips.png>]
-<../capturas/etapa-7/03-tiktok-com-vpn.png, id=119, 2007.5pt x 1173.38374pt>
+<../capturas/etapa-7/03-tiktok-com-vpn.png, id=115, 2007.5pt x 1173.38374pt>
 File: ../capturas/etapa-7/03-tiktok-com-vpn.png Graphic file (type png)
 <use ../capturas/etapa-7/03-tiktok-com-vpn.png>
 Package pdftex.def Info: ../capturas/etapa-7/03-tiktok-com-vpn.png  used on inp
 ut line 143.
 (pdftex.def)             Requested size: 225.86067pt x 132.00893pt.
-<../capturas/etapa-7/06-tiktok-sem-vpn.png, id=120, 2007.5pt x 1173.38374pt>
+<../capturas/etapa-7/06-tiktok-sem-vpn.png, id=116, 2007.5pt x 1173.38374pt>
 File: ../capturas/etapa-7/06-tiktok-sem-vpn.png Graphic file (type png)
 <use ../capturas/etapa-7/06-tiktok-sem-vpn.png>
 Package pdftex.def Info: ../capturas/etapa-7/06-tiktok-sem-vpn.png  used on inp
 ut line 145.
 (pdftex.def)             Requested size: 225.86067pt x 132.00893pt.
-<../capturas/etapa-7/04-x-com-vpn.png, id=121, 2007.5pt x 1173.38374pt>
+<../capturas/etapa-7/04-x-com-vpn.png, id=117, 2007.5pt x 1173.38374pt>
 File: ../capturas/etapa-7/04-x-com-vpn.png Graphic file (type png)
 <use ../capturas/etapa-7/04-x-com-vpn.png>
 Package pdftex.def Info: ../capturas/etapa-7/04-x-com-vpn.png  used on input li
 ne 149.
 (pdftex.def)             Requested size: 2007.49512pt x 1173.38087pt.
-<../capturas/etapa-7/05-upf-controle-com-vpn.png, id=122, 2007.5pt x 1173.38374
+<../capturas/etapa-7/05-upf-controle-com-vpn.png, id=118, 2007.5pt x 1173.38374
 pt>
 File: ../capturas/etapa-7/05-upf-controle-com-vpn.png Graphic file (type png)
 <use ../capturas/etapa-7/05-upf-controle-com-vpn.png>
 Package pdftex.def Info: ../capturas/etapa-7/05-upf-controle-com-vpn.png  used 
 on input line 151.
 (pdftex.def)             Requested size: 2007.49512pt x 1173.38087pt.
- [7
+ [6
 
  <../capturas/etapa-7/03-tiktok-com-vpn.png> <../capturas/etapa-7/06-tiktok-sem
 -vpn.png> <../capturas/etapa-7/04-x-com-vpn.png> <../capturas/etapa-7/05-upf-co
@@ -1017,13 +1017,13 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 Package hyperref Warning: The anchor of a bookmark and its parent's must not
 (hyperref)                be the same. Added a new anchor on input line 182.
 
-<../capturas/etapa-3/01-app-pelo-tunel.png, id=131, 1708.3825pt x 932.48375pt>
+<../capturas/etapa-3/01-app-pelo-tunel.png, id=126, 1708.3825pt x 932.48375pt>
 File: ../capturas/etapa-3/01-app-pelo-tunel.png Graphic file (type png)
 <use ../capturas/etapa-3/01-app-pelo-tunel.png>
 Package pdftex.def Info: ../capturas/etapa-3/01-app-pelo-tunel.png  used on inp
 ut line 188.
 (pdftex.def)             Requested size: 230.4675pt x 125.7945pt.
-<../capturas/etapa-3/01b-app-pelo-tunel-iphone.png, id=132, 926.46124pt x 2007.
+<../capturas/etapa-3/01b-app-pelo-tunel-iphone.png, id=127, 926.46124pt x 2007.
 5pt>
 File: ../capturas/etapa-3/01b-app-pelo-tunel-iphone.png Graphic file (type png)
 
@@ -1031,14 +1031,14 @@ File: ../capturas/etapa-3/01b-app-pelo-tunel-iphone.png Graphic file (type png)
 Package pdftex.def Info: ../capturas/etapa-3/01b-app-pelo-tunel-iphone.png  use
 d on input line 190.
 (pdftex.def)             Requested size: 926.45897pt x 2007.49512pt.
-<../capturas/etapa-3/02-app-sem-tunel-iphone.png, id=133, 926.46124pt x 2007.5p
+<../capturas/etapa-3/02-app-sem-tunel-iphone.png, id=128, 926.46124pt x 2007.5p
 t>
 File: ../capturas/etapa-3/02-app-sem-tunel-iphone.png Graphic file (type png)
 <use ../capturas/etapa-3/02-app-sem-tunel-iphone.png>
 Package pdftex.def Info: ../capturas/etapa-3/02-app-sem-tunel-iphone.png  used 
 on input line 193.
 (pdftex.def)             Requested size: 926.45897pt x 2007.49512pt.
-<../capturas/etapa-3/02b-vpn-desconectada-iphone.png, id=134, 926.46124pt x 200
+<../capturas/etapa-3/02b-vpn-desconectada-iphone.png, id=129, 926.46124pt x 200
 7.5pt>
 File: ../capturas/etapa-3/02b-vpn-desconectada-iphone.png Graphic file (type pn
 g)
@@ -1046,7 +1046,7 @@ g)
 Package pdftex.def Info: ../capturas/etapa-3/02b-vpn-desconectada-iphone.png  u
 sed on input line 193.
 (pdftex.def)             Requested size: 926.45897pt x 2007.49512pt.
-[8
+[7
 
  <../capturas/etapa-3/01-app-pelo-tunel.png> <../capturas/etapa-3/01b-app-pelo-
 tunel-iphone.png> <../capturas/etapa-3/02-app-sem-tunel-iphone.png> <../captura
@@ -1055,7 +1055,7 @@ s/etapa-3/02b-vpn-desconectada-iphone.png>]
 Package hyperref Warning: The anchor of a bookmark and its parent's must not
 (hyperref)                be the same. Added a new anchor on input line 201.
 
-<../capturas/etapa-2/05e-audit-log-2fa-usuario1.png, id=148, 1456.44125pt x 831
+<../capturas/etapa-2/05e-audit-log-2fa-usuario1.png, id=144, 1456.44125pt x 831
 .105pt>
 File: ../capturas/etapa-2/05e-audit-log-2fa-usuario1.png Graphic file (type png
 )
@@ -1063,24 +1063,24 @@ File: ../capturas/etapa-2/05e-audit-log-2fa-usuario1.png Graphic file (type png
 Package pdftex.def Info: ../capturas/etapa-2/05e-audit-log-2fa-usuario1.png  us
 ed on input line 205.
 (pdftex.def)             Requested size: 1456.4377pt x 831.10297pt.
-<../capturas/etapa-2/10b-falha-mfa-recusa.png, id=149, 2007.5pt x 969.6225pt>
+<../capturas/etapa-2/10b-falha-mfa-recusa.png, id=145, 2007.5pt x 969.6225pt>
 File: ../capturas/etapa-2/10b-falha-mfa-recusa.png Graphic file (type png)
 <use ../capturas/etapa-2/10b-falha-mfa-recusa.png>
 Package pdftex.def Info: ../capturas/etapa-2/10b-falha-mfa-recusa.png  used on 
 input line 214.
 (pdftex.def)             Requested size: 2007.49512pt x 969.62013pt.
-<../capturas/etapa-2/10c-falha-mfa-audit-log.png, id=150, 2007.5pt x 969.6225pt
+<../capturas/etapa-2/10c-falha-mfa-audit-log.png, id=146, 2007.5pt x 969.6225pt
 >
 File: ../capturas/etapa-2/10c-falha-mfa-audit-log.png Graphic file (type png)
 <use ../capturas/etapa-2/10c-falha-mfa-audit-log.png>
 Package pdftex.def Info: ../capturas/etapa-2/10c-falha-mfa-audit-log.png  used 
 on input line 217.
 (pdftex.def)             Requested size: 2007.49512pt x 969.62013pt.
-[9
+[8
 
  <../capturas/etapa-2/05e-audit-log-2fa-usuario1.png> <../capturas/etapa-2/10b-
 falha-mfa-recusa.png> <../capturas/etapa-2/10c-falha-mfa-audit-log.png>]
-<../capturas/etapa-7/01-shield-eventos-bloqueados.png, id=155, 1517.67pt x 774.
+<../capturas/etapa-7/01-shield-eventos-bloqueados.png, id=151, 1517.67pt x 774.
 895pt>
 File: ../capturas/etapa-7/01-shield-eventos-bloqueados.png Graphic file (type p
 ng)
@@ -1089,7 +1089,7 @@ Package pdftex.def Info: ../capturas/etapa-7/01-shield-eventos-bloqueados.png
 used on input line 227.
 (pdftex.def)             Requested size: 1517.6663pt x 774.89311pt.
 
-[10
+[9
 
  <../capturas/etapa-7/01-shield-eventos-bloqueados.png>] (./relatorio-v2.aux)
  ***********
@@ -1100,9 +1100,9 @@ Package rerunfilecheck Info: File `relatorio-v2.out' has not changed.
 (rerunfilecheck)             Checksum: A5F04ED7EC71F4E98ECE93329966C285;2426.
  ) 
 Here is how much of TeX's memory you used:
- 26436 strings out of 467525
- 498834 string characters out of 5418981
- 924894 words of memory out of 5000000
+ 26435 strings out of 467525
+ 498827 string characters out of 5418981
+ 924892 words of memory out of 5000000
  54731 multiletter control sequences out of 15000+600000
  711121 words of font info for 162 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1117,10 +1117,10 @@ fb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmri9.pfb></usr/lo
 cal/texlive/2026/texmf-dist/fonts/type1/public/lm/lmssbx10.pfb></usr/local/texl
 ive/2026/texmf-dist/fonts/type1/public/lm/lmtt10.pfb></usr/local/texlive/2026/t
 exmf-dist/fonts/type1/public/lm/lmtt9.pfb>
-Output written on relatorio-v2.pdf (10 pages, 8358349 bytes).
+Output written on relatorio-v2.pdf (9 pages, 8358057 bytes).
 PDF statistics:
- 225 PDF objects out of 1000 (max. 8388607)
- 163 compressed objects within 2 object streams
- 32 named destinations out of 1000 (max. 500000)
+ 221 PDF objects out of 1000 (max. 8388607)
+ 160 compressed objects within 2 object streams
+ 31 named destinations out of 1000 (max. 500000)
  50905 words of extra memory for PDF output out of 51595 (max. 10000000)
 

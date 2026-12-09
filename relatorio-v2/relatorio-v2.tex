@@ -69,7 +69,7 @@ O MacBook Pro do administrador hospeda o \texttt{gym-app}, uma aplicação de ac
 \legenda{Acesso à aplicação, resolução de nomes e saída para a internet. A linha tracejada exemplifica a rota de navegação comum de um cliente.}
 \end{center}
 
-O grupo usa \textit{Split Tunnel On}. O resolvedor publicado pelo túnel tem precedência sobre o da rede local, o que foi verificado em \texttt{scutil --dns}: o DNS da WPC aparece como primeiro resolvedor do sistema. Por isso o Shield aplicou as regras de domínio também à navegação comum, embora essa navegação saia pela conexão local. O sistema de prevenção de intrusões (IPS) inspeciona o tráfego encaminhado à WPC e, por consequência, não observa a navegação comum.
+O grupo usa \textit{Split Tunnel On}. O resolvedor publicado pelo túnel tem precedência sobre o da rede local, o que foi verificado em \texttt{scutil -{}-dns}: o DNS da WPC aparece como primeiro resolvedor do sistema. Por isso o Shield aplicou as regras de domínio também à navegação comum, embora essa navegação saia pela conexão local. O sistema de prevenção de intrusões (IPS) inspeciona o tráfego encaminhado à WPC e, por consequência, não observa a navegação comum.
 
 \begin{center}
 \recorte{.20\width{} .32\height{} 0pt .10\height}{.95\linewidth}{etapa-3/01c-tres-dispositivos-online.png}
@@ -87,7 +87,7 @@ As contas dos membros usam senha e um código temporário (TOTP) gerado pelo aut
 \legenda{Política das contas locais. O segundo fator está ativo e a opção de confiar no dispositivo está desativada.}
 
 \vspace{13pt}
-\recorte{.09\width{} .14\height{} .09\width{} .23\height}{.79\linewidth}{etapa-2/00b3-admin-2sv-google.png}
+\recorte{.09\width{} .19\height{} .09\width{} .23\height}{.72\linewidth}{etapa-2/00b3-admin-2sv-google.png}
 \legenda{Desafio do Google durante o acesso do administrador ao console em janela anônima.}
 
 \vspace{13pt}
